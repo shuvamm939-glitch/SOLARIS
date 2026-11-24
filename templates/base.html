@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#050709">
+    <meta name="description" content="SOLARIS space weather monitoring dashboard">
+    <title>{% block title %}SOLARIS — Space Weather Intelligence Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/console.css') }}?v=electron-feed-2">
+    <script type="importmap">
+      {"imports":{"three":"{{ url_for('static', filename='vendor/three/three.module.js') }}","three/addons/":"{{ url_for('static', filename='vendor/three/') }}"}}
+    </script>
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    {% block body %}{% endblock %}
+    <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=electron-feed-2" defer></script>
+    <script type="module" src="{{ url_for('static', filename='js/solar_system.js') }}"></script>
+  </body>
+</html>
