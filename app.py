@@ -31,5 +31,7 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=app.config.get("DEBUG", False))
+    import os
+    port = int(os.getenv("FLASK_RUN_PORT", 5050))
+    app.run(host="127.0.0.1", port=port, debug=app.config.get("DEBUG", False))
 
