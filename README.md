@@ -239,7 +239,7 @@ Built with Python, JavaScript and a lot of curiosity about space.
 
 ---
 
-**SOLARIS — Exploring the space weather around us.** ☀️
+**SOLARIS — Exploring the space weather around us.** 
 
 ## ISS Tracker Enhancements
 
