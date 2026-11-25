@@ -1,0 +1,488 @@
+/* Dedicated, isolated stylesheet for the ISS Tracker page (.iss-tracker-page). */
+
+.iss-tracker-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.iss-tracker-page .iss-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 20px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--panel-highlight);
+}
+
+.iss-tracker-page .iss-header-title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.iss-tracker-page .iss-badge-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.iss-tracker-page .iss-kicker-pill {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 132, 255, 0.16);
+  border: 1px solid rgba(10, 132, 255, 0.35);
+  color: #64b5ff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.iss-tracker-page .iss-kicker-sub {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.iss-tracker-page .iss-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.iss-tracker-page .iss-meta-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.iss-tracker-page .iss-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Primary Grid: 3D Earth + Live NASA Camera */
+.iss-tracker-page .iss-primary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(440px, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.iss-tracker-page .iss-earth-stage {
+  position: relative;
+  min-height: 540px;
+  height: clamp(520px, 62vh, 660px);
+  background: #000000;
+  overflow: hidden;
+}
+
+.iss-tracker-page #iss-earth-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  touch-action: none;
+}
+
+.iss-tracker-page .iss-stage-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.iss-tracker-page .iss-stage-controls button[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.iss-tracker-page .iss-stage-hud {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  pointer-events: none;
+}
+
+.iss-tracker-page .iss-hud-item {
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(16, 16, 18, 0.84);
+  backdrop-filter: blur(12px);
+}
+
+.iss-tracker-page .iss-hud-item span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.iss-tracker-page .iss-hud-item strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.iss-tracker-page .iss-webgl-fallback {
+  position: absolute;
+  inset: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-navy);
+}
+
+/* Camera Player */
+.iss-tracker-page .iss-camera-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.iss-tracker-page .iss-cam-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.iss-tracker-page .iss-cam-toolbar .select-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.iss-tracker-page .iss-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #050507;
+  overflow: hidden;
+}
+
+.iss-tracker-page .iss-video-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  transform: scale(1.015);
+}
+
+.iss-tracker-page .iss-video-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 0;
+  background: linear-gradient(180deg, rgba(5, 5, 7, 0.42) 0%, transparent 26%, transparent 74%, rgba(5, 5, 7, 0.56) 100%);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.iss-tracker-page .iss-cam-hud-top,
+.iss-tracker-page .iss-cam-hud-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.iss-tracker-page .iss-cam-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(11, 11, 13, 0.72);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.iss-tracker-page .iss-hud-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.8);
+}
+
+.iss-tracker-page .iss-cam-hud-pill.is-paused .iss-hud-dot {
+  background: #ff9f0a;
+  box-shadow: 0 0 8px rgba(255, 159, 10, 0.8);
+}
+
+.iss-tracker-page .iss-cam-hud-meta {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: rgba(245, 245, 247, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+
+.iss-tracker-page .iss-video-paused-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(8, 8, 11, 0.84);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.iss-tracker-page .iss-video-paused-mask[hidden],
+.iss-tracker-page .iss-video-shield[hidden] {
+  display: none;
+}
+
+.iss-tracker-page .iss-video-paused-mask strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.iss-tracker-page .iss-video-paused-mask p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.iss-tracker-page .iss-cam-sync-badge {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.iss-tracker-page .iss-video-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.iss-tracker-page .iss-video-fallback strong {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.iss-tracker-page .iss-cam-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.iss-tracker-page .iss-cam-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Telemetry 3x2 Grid */
+.iss-tracker-page .iss-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Lower Grid: 2D Map + Upcoming Passes */
+.iss-tracker-page .iss-lower-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.iss-tracker-page .iss-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.iss-tracker-page .iss-map-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.iss-tracker-page .iss-map-container {
+  position: relative;
+  height: 410px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: #0a0a0d;
+}
+
+.iss-tracker-page #iss-leaflet-map {
+  width: 100%;
+  height: 100%;
+  background: #0a0a0d;
+}
+
+.iss-tracker-page #iss-leaflet-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(1.06) saturate(0.45);
+}
+
+.iss-tracker-page .iss-map-error {
+  position: absolute;
+  inset: 14px;
+  z-index: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  background: rgba(23, 23, 25, 0.92);
+  border: 1px dashed var(--border-strong);
+}
+
+/* Observer & Pass Table */
+.iss-tracker-page .iss-observer-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.iss-tracker-page .iss-observer-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.iss-tracker-page .iss-coord-input {
+  width: 112px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.iss-tracker-page .iss-stale-warning {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 159, 10, 0.4);
+  background: rgba(255, 159, 10, 0.12);
+  color: #ffd584;
+  font-size: 13px;
+}
+
+.iss-tracker-page .iss-pass-row {
+  cursor: pointer;
+}
+
+.iss-tracker-page .iss-pass-row.is-selected {
+  background: rgba(10, 132, 255, 0.14);
+}
+
+.iss-tracker-page .iss-charts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.iss-tracker-page .iss-marker-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(10, 132, 255, 0.25);
+  border: 2px solid #5ac8fa;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(90, 200, 250, 0.5);
+}
+
+/* Responsive adjustments scoped strictly under .iss-tracker-page */
+@media (max-width: 1240px) {
+  .iss-tracker-page .iss-primary-grid,
+  .iss-tracker-page .iss-lower-grid {
+    grid-template-columns: 1fr;
+  }
+  .iss-tracker-page .iss-telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .iss-tracker-page .iss-telemetry-grid {
+    grid-template-columns: 1fr;
+  }
+  .iss-tracker-page .iss-stage-hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .iss-tracker-page .iss-earth-stage {
+    min-height: 400px;
+    height: 55vh;
+  }
+  .iss-tracker-page .iss-map-container {
+    height: 320px;
+  }
+}

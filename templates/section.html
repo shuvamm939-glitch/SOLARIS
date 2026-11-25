@@ -5,6 +5,13 @@
 {% block main_id %}section-content{% endblock %}
 {% block main_attrs %}data-page="{{ section }}"{% endblock %}
 
+{% block head %}
+{% if section == 'iss-tracker' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/iss-tracker.css') }}?v=iss-v4">
+{% endif %}
+{% endblock %}
+
 {% block content %}
 <div class="page-intro">
   <div>
@@ -18,4 +25,12 @@
 </div>
 
 {% include "sections/" ~ section ~ ".html" %}
+{% endblock %}
+
+{% block scripts %}
+{% if section == 'iss-tracker' %}
+<script src="{{ url_for('static', filename='vendor/satellite.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='js/iss-tracker.js') }}?v=iss-v4"></script></script>
+{% endif %}
 {% endblock %}

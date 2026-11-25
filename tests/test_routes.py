@@ -80,6 +80,7 @@ class RouteTests(unittest.TestCase):
     def test_navigation_pages_exist(self):
         pages = (
             "solar-system",
+            "iss-tracker",
             "solar-activity",
             "solar-wind",
             "geomagnetic",

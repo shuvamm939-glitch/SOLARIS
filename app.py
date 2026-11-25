@@ -11,6 +11,7 @@ from config import Config, INSTANCE_DIR, PROJECT_ROOT
 from database.db import db
 from database import models  # noqa: F401 - register ORM tables before create_all
 from routes.dashboard import dashboard_bp
+from routes.iss import iss_bp
 
 
 def create_app(config_object: type[Config] = Config) -> Flask:
@@ -21,6 +22,7 @@ def create_app(config_object: type[Config] = Config) -> Flask:
     db.init_app(app)
     db.create_all()
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(iss_bp)
 
     return app
 

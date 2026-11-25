@@ -18,6 +18,7 @@ dashboard_bp = Blueprint("dashboard", __name__)
 
 SECTIONS = {
     "solar-system": ("3D Solar System", "Interactive heliocentric visualization and planetary reference."),
+    "iss-tracker": ("ISS Tracker", "Live orbital observation, SGP4 trajectory, NASA feed, and pass prediction."),
     "solar-activity": ("Solar Activity", "GOES X-ray flux, solar flare records, active regions, and NASA SDO imagery."),
     "solar-wind": ("Solar Wind & IMF", "Real-time NOAA DSCOVR/ACE solar wind speed, density, temperature, and IMF Bz."),
     "geomagnetic": ("Geomagnetic Conditions", "Planetary Kp index, Kyoto Dst index, and magnetospheric disturbance status."),

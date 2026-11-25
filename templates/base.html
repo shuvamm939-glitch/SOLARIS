@@ -77,7 +77,8 @@
     </div>
 
     <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=solaris-v6" defer></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=solaris-v7" defer></script>
     <script type="module" src="{{ url_for('static', filename='js/solar_system.js') }}?v=solaris-v6"></script>
+    {% block scripts %}{% endblock %}
   </body>
 </html>

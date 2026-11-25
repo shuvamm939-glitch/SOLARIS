@@ -240,3 +240,14 @@ Built with Python, JavaScript and a lot of curiosity about space.
 ---
 
 **SOLARIS — Exploring the space weather around us.** ☀️
+
+## ISS Tracker Enhancements
+
+- Added a **primary 24/7 Earth downlink** (`iss-earth-247`) sourced from YouTube‑nocookie (`https://www.youtube.com/watch?v=4QJEibrt9B8`). This feed is now the default camera on the ISS Tracker page.
+- Integrated a **secondary 4K ESA Columbus view** (`sen-iss-4k`) and retained the **NASA ISS HD** feed.
+- Replaced YouTube UI with a native SOLARIS HUD showing `LIVE`, `EARTH 24/7`, and `AUDIO MUTED` tags.
+- Implemented clean Play/Pause/Mute controls with zero JavaScript console errors.
+- Updated assets (CSS/JS) with versioned cache‑busting (`?v=iss‑v4`).
+- Added comprehensive unit tests covering the new camera endpoints.
+
+These changes provide a seamless, Apple‑inspired visual experience while preserving all existing SOLARIS functionality.

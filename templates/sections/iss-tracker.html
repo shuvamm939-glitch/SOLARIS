@@ -1,0 +1,390 @@
+<div class="iss-tracker-page" id="iss-tracker-root">
+  <!-- ISS Status & Action Header Bar -->
+  <section class="iss-header-bar" aria-label="ISS tracker status bar">
+    <div class="iss-header-title">
+      <div class="iss-badge-group">
+        <span class="iss-kicker-pill">ISS TRACKER · NORAD 25544</span>
+        <span class="iss-kicker-sub">LIVE ORBITAL OBSERVATION</span>
+      </div>
+      <div class="iss-meta-row">
+        <span>UTC: <strong class="mono" id="iss-utc-clock">--:--:-- UTC</strong></span>
+        <span>Position: <span class="status-tag" id="iss-status-pill">CALCULATING</span></span>
+        <span>Elements updated: <strong class="mono" id="iss-last-updated">—</strong></span>
+      </div>
+    </div>
+    <div class="iss-header-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="iss-refresh-btn">Refresh Elements</button>
+      <button type="button" class="btn btn-sm" id="iss-page-fullscreen">Fullscreen</button>
+    </div>
+  </section>
+
+  <!-- Primary Focus: Large 3D Earth + Live NASA Camera -->
+  <section class="iss-primary-grid" aria-label="3D Earth and NASA live camera">
+    <article class="panel iss-earth-panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">SGP4 Real-Time Orbital Propagation · Three.js</span>
+          <h2>
+            <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            3D Orbital Earth View
+          </h2>
+        </div>
+        <span class="status-tag" id="iss-3d-status">STARTING</span>
+      </div>
+      <div class="iss-earth-stage" id="iss-earth-stage">
+        <canvas id="iss-earth-canvas" aria-label="Interactive 3D Earth with live ISS orbit"></canvas>
+
+        <div class="iss-stage-controls">
+          <button type="button" class="btn btn-sm" id="iss-follow-3d" aria-pressed="true">Follow ISS: On</button>
+          <button type="button" class="btn btn-sm" id="iss-reset-3d">Reset Camera</button>
+          <button type="button" class="btn btn-sm" id="iss-fullscreen-3d">Fullscreen</button>
+        </div>
+
+        <div class="iss-stage-hud">
+          <div class="iss-hud-item">
+            <span>Sub-satellite</span>
+            <strong class="mono" id="iss-hud-coords">—°, —°</strong>
+          </div>
+          <div class="iss-hud-item">
+            <span>Altitude</span>
+            <strong class="mono" id="iss-hud-alt">— km</strong>
+          </div>
+          <div class="iss-hud-item">
+            <span>Speed</span>
+            <strong class="mono" id="iss-hud-vel">— km/s</strong>
+          </div>
+          <div class="iss-hud-item">
+            <span>Illumination</span>
+            <strong id="iss-hud-sunlit">—</strong>
+          </div>
+        </div>
+
+        <div class="iss-webgl-fallback" id="iss-webgl-fallback" hidden>
+          <strong>3D Earth renderer unavailable</strong>
+          <p>WebGL could not start in this browser. The 2D Leaflet map, live telemetry, NASA camera, and pass predictions remain active.</p>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span>Day/night terminator &amp; clouds · Existing 2K Earth textures · Cyan: past orbit, Blue: predicted orbit</span>
+        <span id="iss-calc-timestamp">Calculated at —</span>
+      </div>
+    </article>
+
+    <article class="panel iss-camera-panel" id="iss-camera-panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">SOLARIS Live Orbital Downlink</span>
+          <h2>
+            <svg class="title-icon is-solar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2" ry="2"/></svg>
+            ISS Camera System
+          </h2>
+        </div>
+        <span class="status-tag" id="iss-cam-status">CHECKING</span>
+      </div>
+      <div class="panel-body iss-camera-body">
+        <div class="iss-cam-toolbar">
+          <label class="control-label" for="iss-camera-select">Camera feed</label>
+          <select class="select-input" id="iss-camera-select" aria-label="Select ISS orbital camera feed">
+            <option value="">Establishing downlink…</option>
+          </select>
+        </div>
+
+        <div class="iss-video-wrap" id="iss-video-wrap">
+          <iframe
+            id="iss-camera-iframe"
+            title="SOLARIS International Space Station Live Orbital Feed"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+            hidden></iframe>
+          <button type="button" class="iss-video-shield" id="iss-video-shield" aria-label="Toggle live camera playback">
+            <span class="iss-cam-hud-top">
+              <span class="iss-cam-hud-pill is-live" id="iss-cam-hud-live"><span class="iss-hud-dot" aria-hidden="true"></span>LIVE</span>
+              <span class="iss-cam-hud-pill" id="iss-cam-hud-tag">EARTH 24/7</span>
+            </span>
+            <span class="iss-cam-hud-bottom">
+              <span class="iss-cam-hud-meta">SOLARIS · NORAD 25544</span>
+              <span class="iss-cam-hud-meta" id="iss-cam-audio-tag">AUDIO MUTED</span>
+            </span>
+          </button>
+          <div class="iss-video-paused-mask" id="iss-video-paused-mask" hidden>
+            <strong>Downlink Paused</strong>
+            <p>Press Play or click viewport to resume live Earth feed.</p>
+          </div>
+          <div class="iss-video-fallback" id="iss-camera-fallback">
+            <strong id="iss-camera-fallback-title">Establishing orbital downlink…</strong>
+            <p id="iss-camera-fallback-msg">Connecting to SOLARIS live ISS video telemetry.</p>
+          </div>
+        </div>
+
+        <div class="iss-cam-controls">
+          <button type="button" class="btn btn-sm btn-primary" id="iss-cam-play">Play</button>
+          <button type="button" class="btn btn-sm" id="iss-cam-pause">Pause</button>
+          <button type="button" class="btn btn-sm" id="iss-cam-mute" aria-pressed="true">Unmute</button>
+          <button type="button" class="btn btn-sm" id="iss-cam-fullscreen">Fullscreen</button>
+        </div>
+
+        <p class="iss-cam-note" id="iss-cam-note">
+          Continuous orbital Earth feed synchronized with SOLARIS real-time SGP4 propagation.
+        </p>
+      </div>
+      <div class="panel-footer">
+        <span id="iss-cam-provider">SOLARIS Live Orbital Downlink</span>
+        <span class="iss-cam-sync-badge">SGP4 Telemetry Synced</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Telemetry Grid (Calculated SGP4 + CelesTrak GP Metadata) -->
+  <section class="iss-telemetry-grid" aria-label="ISS orbital telemetry">
+    <article class="kpi-card is-blue">
+      <div class="kpi-head">
+        <div class="kpi-title-wrap">
+          <span class="kpi-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg></span>
+          <span class="kpi-label">Latitude</span>
+        </div>
+        <span class="status-tag">SGP4</span>
+      </div>
+      <div class="kpi-main">
+        <strong class="kpi-value" id="iss-val-lat">—</strong>
+        <span class="kpi-unit">°</span>
+      </div>
+      <div class="kpi-sub"><span>Calculated sub-satellite point</span><span id="iss-lat-hemi">—</span></div>
+    </article>
+
+    <article class="kpi-card is-blue">
+      <div class="kpi-head">
+        <div class="kpi-title-wrap">
+          <span class="kpi-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/></svg></span>
+          <span class="kpi-label">Longitude</span>
+        </div>
+        <span class="status-tag">SGP4</span>
+      </div>
+      <div class="kpi-main">
+        <strong class="kpi-value" id="iss-val-lon">—</strong>
+        <span class="kpi-unit">°</span>
+      </div>
+      <div class="kpi-sub"><span>Calculated WGS-84 longitude</span><span id="iss-lon-hemi">—</span></div>
+    </article>
+
+    <article class="kpi-card is-cyan">
+      <div class="kpi-head">
+        <div class="kpi-title-wrap">
+          <span class="kpi-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+          <span class="kpi-label">Altitude</span>
+        </div>
+        <span class="status-tag">SGP4</span>
+      </div>
+      <div class="kpi-main">
+        <strong class="kpi-value" id="iss-val-alt">—</strong>
+        <span class="kpi-unit">km</span>
+      </div>
+      <div class="kpi-sub"><span>Above WGS-84 ellipsoid</span><span id="iss-apogee-perigee">—</span></div>
+    </article>
+
+    <article class="kpi-card is-solar">
+      <div class="kpi-head">
+        <div class="kpi-title-wrap">
+          <span class="kpi-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <span class="kpi-label">Orbital Velocity</span>
+        </div>
+        <span class="status-tag">SGP4</span>
+      </div>
+      <div class="kpi-main">
+        <strong class="kpi-value" id="iss-val-vel">—</strong>
+        <span class="kpi-unit">km/s</span>
+      </div>
+      <div class="kpi-sub"><span>TEME inertial speed</span><span id="iss-vel-kmh">—</span></div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-head">
+        <div class="kpi-title-wrap">
+          <span class="kpi-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="kpi-label">Orbital Period</span>
+        </div>
+        <span class="status-tag" id="iss-gp-source-tag">CELESTRAK</span>
+      </div>
+      <div class="kpi-main">
+        <strong class="kpi-value" id="iss-val-period">—</strong>
+        <span class="kpi-unit">min</span>
+      </div>
+      <div class="kpi-sub"><span>Inclination <b id="iss-val-inc">—</b>°</span><span id="iss-val-rev">Rev —</span></div>
+    </article>
+
+    <article class="kpi-card is-violet">
+      <div class="kpi-head">
+        <div class="kpi-title-wrap">
+          <span class="kpi-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <span class="kpi-label">Element Epoch</span>
+        </div>
+        <span class="status-tag" id="iss-epoch-freshness">CHECKING</span>
+      </div>
+      <div class="kpi-main">
+        <strong class="kpi-value" id="iss-val-epoch" style="font-size: 20px;">—</strong>
+      </div>
+      <div class="kpi-sub"><span>CelesTrak GP · Not direct GPS</span><span id="iss-epoch-age">—</span></div>
+    </article>
+  </section>
+
+  <!-- 2D Interactive World Map + Upcoming Passes -->
+  <section class="iss-lower-grid" aria-label="2D ground track map and pass predictions">
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">Leaflet 2D Ground Track · Synchronized with 3D SGP4</span>
+          <h2>Global Ground Track Map</h2>
+        </div>
+        <span class="status-tag" id="iss-map-status">READY</span>
+      </div>
+      <div class="panel-body">
+        <div class="iss-map-toolbar">
+          <div class="iss-map-controls">
+            <button type="button" class="btn btn-sm btn-primary" id="iss-map-follow" aria-pressed="true">Follow ISS</button>
+            <button type="button" class="btn btn-sm" id="iss-map-reset">Reset Map</button>
+            <button type="button" class="btn btn-sm" id="iss-map-zoom-in">Zoom In</button>
+            <button type="button" class="btn btn-sm" id="iss-map-zoom-out">Zoom Out</button>
+          </div>
+          <span class="mono" id="iss-map-coords" style="font-size: 12px; color: var(--text-secondary);">Heading: —</span>
+        </div>
+        <div class="iss-map-container">
+          <div id="iss-leaflet-map" aria-label="2D world map showing ISS position and ground track"></div>
+          <div class="iss-map-error" id="iss-map-error" hidden>
+            <strong>Map tiles unavailable</strong>
+            <p>Unable to load external map tiles. 3D Earth and orbital telemetry remain active.</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span>Solid amber: past ground track · Dashed blue: predicted ground track (distinct from 3D orbit)</span>
+        <span>Tiles: &copy; OpenStreetMap contributors</span>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">Observer SGP4 Visibility Forecast (48 Hours)</span>
+          <h2>Upcoming ISS Passes</h2>
+        </div>
+        <span class="status-tag" id="iss-passes-status">READY</span>
+      </div>
+      <div class="panel-body">
+        <div class="iss-observer-controls">
+          <div class="iss-observer-row">
+            <select class="select-input" id="iss-city-preset" aria-label="Select preset city">
+              <option value="">Preset observer location…</option>
+              <option value="28.6139,77.2090">New Delhi (28.61° N, 77.21° E)</option>
+              <option value="51.5074,-0.1278">London (51.51° N, 0.13° W)</option>
+              <option value="40.7128,-74.0060">New York (40.71° N, 74.01° W)</option>
+              <option value="35.6762,139.6503">Tokyo (35.68° N, 139.65° E)</option>
+              <option value="-33.8688,151.2093">Sydney (33.87° S, 151.21° E)</option>
+              <option value="28.3922,-80.6077">Cape Canaveral (28.39° N, 80.61° W)</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="iss-geolocate-btn">Use My Location</button>
+          </div>
+          <div class="iss-observer-row">
+            <label class="control-label" for="iss-obs-lat">Lat</label>
+            <input type="number" step="0.0001" min="-90" max="90" class="iss-coord-input" id="iss-obs-lat" value="28.6139" aria-label="Observer latitude">
+            <label class="control-label" for="iss-obs-lon">Lon</label>
+            <input type="number" step="0.0001" min="-180" max="180" class="iss-coord-input" id="iss-obs-lon" value="77.2090" aria-label="Observer longitude">
+            <button type="button" class="btn btn-sm btn-primary" id="iss-compute-passes">Compute Passes</button>
+          </div>
+        </div>
+
+        <div class="iss-stale-warning" id="iss-stale-warning" hidden>
+          Orbital elements are older than 48 hours; pass timing accuracy may be degraded.
+        </div>
+
+        <div class="table-scroll" style="margin-top: 12px; max-height: 360px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rise (UTC / Local)</th>
+                <th>Max El</th>
+                <th>Set (UTC / Local)</th>
+                <th>Duration</th>
+                <th>Appear → Disappear</th>
+                <th>Visibility</th>
+              </tr>
+            </thead>
+            <tbody id="iss-passes-rows">
+              <tr><td colspan="6"><div class="table-empty"><strong>Select a location or click Compute Passes</strong></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span>Naked-eye visibility requires sunlit ISS &amp; dark observer sky (Sun &le; −6°)</span>
+        <span id="iss-passes-count">—</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Large ISS Analysis Charts (Chart.js) -->
+  <section class="iss-charts-stack" aria-label="ISS orbital analysis charts">
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">SGP4 Trajectory Analysis · 90-Minute Orbit Window</span>
+          <h2>ISS Altitude Over Time (km)</h2>
+        </div>
+        <span class="status-tag" id="iss-alt-chart-status">CALCULATED</span>
+      </div>
+      <div class="panel-body">
+        <div class="chart-container science-lg">
+          <canvas id="iss-altitude-chart" aria-label="ISS altitude over time"></canvas>
+          <p class="chart-message" id="iss-altitude-chart-msg">Calculating SGP4 altitude profile…</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">SGP4 Trajectory Analysis · 90-Minute Orbit Window</span>
+          <h2>Orbital Velocity Over Time (km/s)</h2>
+        </div>
+        <span class="status-tag" id="iss-vel-chart-status">CALCULATED</span>
+      </div>
+      <div class="panel-body">
+        <div class="chart-container science-lg">
+          <canvas id="iss-velocity-chart" aria-label="ISS orbital velocity over time"></canvas>
+          <p class="chart-message" id="iss-velocity-chart-msg">Calculating SGP4 velocity profile…</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">SGP4 Ground Track Coordinates</span>
+          <h2>Ground-Track History &amp; Prediction (Latitude vs. Longitude)</h2>
+        </div>
+        <span class="status-tag">SGP4</span>
+      </div>
+      <div class="panel-body">
+        <div class="chart-container science-lg">
+          <canvas id="iss-groundtrack-chart" aria-label="ISS ground track latitude vs longitude"></canvas>
+          <p class="chart-message" id="iss-groundtrack-chart-msg">Calculating ground-track profile…</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">Selected Upcoming Pass Profile</span>
+          <h2 id="iss-pass-chart-title">Elevation Angle During Upcoming Pass (°)</h2>
+        </div>
+        <span class="status-tag" id="iss-pass-chart-status">READY</span>
+      </div>
+      <div class="panel-body">
+        <div class="chart-container science-lg">
+          <canvas id="iss-pass-elevation-chart" aria-label="ISS elevation angle during upcoming pass"></canvas>
+          <p class="chart-message" id="iss-pass-elevation-chart-msg">Compute upcoming passes or click a pass row to plot its elevation profile.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>
