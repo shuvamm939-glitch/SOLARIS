@@ -89,7 +89,7 @@ Keep your `.env` file private. Never push API keys to GitHub.
 
 Open the dashboard:
 
-http://127.0.0.1:5000/
+http://127.0.0.1:5050/
 
 The SQLite database is created automatically inside the `instance/` directory.
 
