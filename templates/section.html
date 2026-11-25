@@ -1,36 +1,21 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} — SOLARIS{% endblock %}
-{% block body %}
-<div class="app-shell">
-  <header class="topbar">
-    <a class="brand" href="{{ url_for('dashboard.index') }}" aria-label="SOLARIS home"><span class="brand-mark" aria-hidden="true"><i></i></span><span class="brand-copy"><strong>SOLARIS</strong><small>SPACE WEATHER INTELLIGENCE</small></span></a>
-    <nav class="main-nav" aria-label="Main navigation">
-      <a class="nav-link {% if active_page == 'dashboard' %}is-active{% endif %}" href="{{ url_for('dashboard.index') }}">Dashboard</a>
-      <a class="nav-link {% if active_page == 'events' %}is-active{% endif %}" href="{{ url_for('dashboard.section_page', section='events') }}">Events</a>
-      <a class="nav-link {% if active_page == 'analytics' %}is-active{% endif %}" href="{{ url_for('dashboard.section_page', section='analytics') }}">Analytics</a>
-      <a class="nav-link {% if active_page == 'predictions' %}is-active{% endif %}" href="{{ url_for('dashboard.section_page', section='predictions') }}">Predictions</a>
-      <a class="nav-link {% if active_page == 'cme' %}is-active{% endif %}" href="{{ url_for('dashboard.section_page', section='cme') }}">CME Monitor</a>
-      <a class="nav-link {% if active_page == 'earth-impact' %}is-active{% endif %}" href="{{ url_for('dashboard.section_page', section='earth-impact') }}">Earth Impact</a>
-      <a class="nav-link {% if active_page == 'settings' %}is-active{% endif %}" href="{{ url_for('dashboard.section_page', section='settings') }}">Settings</a>
-    </nav>
-    <div class="top-actions"><span id="app-status" class="connection-pill is-loading"><i></i><span>CONNECTING</span></span><time class="utc-clock" id="utc-clock">--:--:-- <small>UTC</small></time><a class="icon-button home-button" href="{{ url_for('dashboard.index') }}" aria-label="Return to dashboard" title="Dashboard">⌂</a></div>
-  </header>
-  <main id="section-content" class="dashboard-main section-main" data-page="{{ section }}">
-    <div class="page-heading"><div><p class="eyebrow">SOLARIS / SPACE WEATHER INTELLIGENCE</p><h1>{{ title }}</h1><p class="section-description">{{ description }}</p></div><div class="heading-status"><span id="refresh-state">Loading official observations…</span><button class="refresh-button" id="refresh-data" type="button">↻ <span>Refresh</span></button></div></div>
-    {% if section == 'events' %}
-    <section class="panel section-panel"><div class="panel-heading"><div><span class="panel-kicker">NASA DONKI · NOAA SWPC</span><h2>Event and alert timeline</h2></div><span class="status-tag" id="event-count">LOADING</span></div><div class="event-filters" role="group" aria-label="Filter events"><button class="filter-chip is-active" data-filter="all" aria-pressed="true" type="button">All</button><button class="filter-chip" data-filter="FLR" aria-pressed="false" type="button">Flares</button><button class="filter-chip" data-filter="CME" aria-pressed="false" type="button">CMEs</button><button class="filter-chip" data-filter="GST" aria-pressed="false" type="button">Geomagnetic</button><button class="filter-chip" data-filter="SEP" aria-pressed="false" type="button">Radiation</button><button class="filter-chip" data-filter="NOAA alert" aria-pressed="false" type="button">NOAA alerts</button></div><div class="event-table-wrap"><table class="event-table"><thead><tr><th>UTC TIME</th><th>EVENT</th><th>DETAIL / SEVERITY</th><th>SOURCE</th></tr></thead><tbody id="event-rows"></tbody></table></div></section>
-    {% elif section == 'analytics' %}
-    <div class="analytics-grid"><section class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">NOAA GOES · 0.1–0.8 nm</span><h2>Solar X-ray flux · 6-hour observations</h2></div><span class="status-tag" data-status-for="xray">LOADING</span></div><div class="large-chart"><canvas id="xray-chart"></canvas><p class="chart-message" id="xray-chart-message">Loading actual GOES measurements…</p></div></section><section class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">NOAA SWPC · 3-HOUR</span><h2>Planetary K-index history</h2></div><span class="status-tag" data-status-for="kp">LOADING</span></div><div class="large-chart"><canvas id="kp-chart"></canvas><p class="chart-message" id="kp-chart-message">Loading official Kp values…</p></div></section><section class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">WDC KYOTO</span><h2>Dst index history</h2></div><span class="status-tag" data-status-for="dst">LOADING</span></div><div class="large-chart"><canvas id="dst-chart"></canvas></div></section><section class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">GOES / RTSW</span><h2>Solar wind speed history</h2></div><span class="status-tag" data-status-for="solar_wind_speed">LOADING</span></div><div class="large-chart"><canvas id="wind-chart"></canvas></div></section></div>
-    {% elif section == 'predictions' %}
-    <section class="panel section-panel prediction-page" id="prediction-page"><span class="prediction-orbit"><span></span><i></i></span><h2 id="prediction-title">Kp forecast model</h2><p id="prediction-message">Train and validate a model using the GFZ definitive Kp archive. Activation happens only if it beats a persistence baseline on later, held-out dates.</p><div class="prediction-result" id="prediction-result" hidden><span>FORECAST Kp · 3-HOUR INTERVAL</span><strong id="prediction-value">—</strong><small id="prediction-valid-at"></small></div><div class="prediction-meta"><span>MODEL STATE <b id="prediction-model-state">CHECKING</b></span><span>FORECAST <b id="prediction-forecast-state">UNAVAILABLE</b></span></div><div class="prediction-metrics" id="prediction-metrics" hidden><span>HOLDOUT MAE <b id="prediction-mae">—</b></span><span>PERSISTENCE MAE <b id="prediction-baseline">—</b></span><span>TEST EXAMPLES <b id="prediction-samples">—</b></span></div><p class="training-progress" id="training-progress" aria-live="polite"></p><button class="refresh-button train-model-button" id="train-model-button" type="button">Train &amp; activate Kp model</button><small class="prediction-disclaimer">Experimental estimate, not an official NOAA forecast. GFZ data are licensed CC BY 4.0.</small></section>
-    {% elif section == 'cme' %}
-    <section class="panel section-panel"><div class="panel-heading"><div><span class="panel-kicker">NASA CCMC DONKI</span><h2>Coronal mass ejections · recent 7 days</h2></div><span class="status-tag" data-source-status="nasa">LOADING</span></div><div class="event-table-wrap"><table class="event-table"><thead><tr><th>UTC TIME</th><th>EVENT</th><th>SOURCE / ANALYSIS</th><th>CATALOG</th></tr></thead><tbody id="cme-rows"></tbody></table></div></section>
-    {% elif section == 'earth-impact' %}
-    <div class="impact-grid"><section class="panel lower-panel aurora-panel"><div class="panel-heading"><div><span class="panel-kicker">NOAA / OVATION PRIME</span><h2>Aurora probability forecast</h2></div><span class="status-tag" data-status-for="aurora">LOADING</span></div><div class="aurora-map large-aurora"><canvas id="aurora-canvas"></canvas><p class="aurora-overlay" id="aurora-message">Loading official forecast…</p></div><div class="source-foot"><span>Forecast validity</span><span data-time="aurora.forecast_time">—</span></div></section><section class="panel section-panel"><div class="panel-heading"><div><span class="panel-kicker">NOAA / GEOMAGNETIC INDICES</span><h2>Current published indices</h2></div></div><div class="index-row"><span>Planetary Kp · 3-hour</span><strong data-value="measurements.kp.value">—</strong></div><div class="source-foot"><span data-source="measurements.kp.source">NOAA SWPC</span><span data-time="measurements.kp.observed_at">—</span></div><div class="index-row"><span>WDC Kyoto Dst</span><strong data-value="measurements.dst.value">—</strong></div><div class="source-foot"><span data-source="measurements.dst.source">WDC Kyoto</span><span data-time="measurements.dst.observed_at">—</span></div></section></div>
-    {% elif section == 'settings' %}
-    <section class="panel section-panel"><div class="panel-heading"><div><span class="panel-kicker">SERVICE STATUS</span><h2>Connections</h2></div><span class="status-tag" id="source-summary">CHECKING</span></div><div class="settings-connections"><div class="settings-row"><span>Flask backend</span><b data-source-status="backend">CHECKING</b><small>Local API routes and server process</small></div><div class="settings-row"><span>NASA CCMC DONKI</span><b data-source-status="nasa">CHECKING</b><small>Recent flares, CMEs, storms and particle events</small></div><div class="settings-row"><span>NOAA SWPC</span><b data-source-status="noaa">CHECKING</b><small>GOES, RTSW, planetary indices, alerts and aurora</small></div><div class="settings-row"><span>SQLite database</span><b data-source-status="database">CHECKING</b><small>Local observations table and historical samples</small></div><div class="settings-row"><span>WebGL renderer</span><b data-source-status="renderer">CHECKING</b><small>Browser graphics support</small></div></div><div class="source-foot"><span>Refresh cadence</span><span>NOAA ≈ 1 min · NASA DONKI ≈ 2 hours</span></div></section>
-    {% endif %}
-    <footer class="page-footer"><span>SOLARIS · SPACE WEATHER INTELLIGENCE PLATFORM</span><a href="{{ url_for('dashboard.index') }}">Return to mission dashboard</a></footer>
-  </main>
+{% block header_kicker %}SOLARIS Observatory{% endblock %}
+{% block header_title %}{{ title }}{% endblock %}
+{% block main_id %}section-content{% endblock %}
+{% block main_attrs %}data-page="{{ section }}"{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <div>
+    <p class="eyebrow">SOLARIS Observatory</p>
+    <h1>{{ title }}</h1>
+    <p class="section-description">{{ description }}</p>
+  </div>
+  <div class="intro-meta">
+    <span id="refresh-state">Loading observations…</span>
+  </div>
 </div>
+
+{% include "sections/" ~ section ~ ".html" %}
 {% endblock %}

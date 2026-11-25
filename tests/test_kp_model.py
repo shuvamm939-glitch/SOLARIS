@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from backend.kp_model import _features, _read_records, predict_next_kp
+from backend.kp_model import _features, _read_records, backtest_recent_series, predict_next_kp
 
 
 class KpModelTests(unittest.TestCase):
@@ -34,6 +34,18 @@ class KpModelTests(unittest.TestCase):
         series[-1]["time"] = (latest - timedelta(hours=6)).isoformat()
         with self.assertRaisesRegex(ValueError, "gap"):
             predict_next_kp(series, model)
+
+    def test_backtest_recent_series_returns_actual_vs_predicted(self):
+        latest = datetime(2026, 11, 24, 12, 0, tzinfo=timezone.utc)
+        series = [
+            {"time": (latest - timedelta(hours=3 * offset)).isoformat(), "value": 2.0 + (offset % 3) * 0.5}
+            for offset in reversed(range(12))
+        ]
+        model = {"coefficients": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+        comparison = backtest_recent_series(series, model)
+        self.assertEqual(len(comparison), 3)
+        self.assertIn("actual", comparison[0])
+        self.assertIn("predicted", comparison[0])
 
 
 if __name__ == "__main__":

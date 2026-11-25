@@ -1,0 +1,206 @@
+<section class="grid-4" aria-label="Solar wind and IMF telemetry">
+  <article class="kpi-card is-solar">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+        </span>
+        <span class="kpi-label">Solar Wind Speed</span>
+      </div>
+      <span class="status-tag" data-status-for="solar_wind_speed">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.solar_wind_speed.value">—</strong>
+      <span class="kpi-unit">km/s</span>
+    </div>
+    <div class="kpi-sub">
+      <span data-source="measurements.solar_wind_speed.source">NOAA RTSW</span>
+      <span data-time="measurements.solar_wind_speed.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-cyan">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 2a10 10 0 0 1 7.07 2.93M19.07 19.07A10 10 0 0 1 12 22"/></svg>
+        </span>
+        <span class="kpi-label">Proton Density</span>
+      </div>
+      <span class="status-tag" data-status-for="solar_wind_density">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.solar_wind_density.value">—</strong>
+      <span class="kpi-unit">cm⁻³</span>
+    </div>
+    <div class="kpi-sub">
+      <span>RTSW plasma density</span>
+      <span data-time="measurements.solar_wind_density.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-solar">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+        </span>
+        <span class="kpi-label">Plasma Temperature</span>
+      </div>
+      <span class="status-tag" data-status-for="solar_wind_temperature">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.solar_wind_temperature.value">—</strong>
+      <span class="kpi-unit">K</span>
+    </div>
+    <div class="kpi-sub">
+      <span>RTSW proton temperature</span>
+      <span data-time="measurements.solar_wind_temperature.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-violet">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </span>
+        <span class="kpi-label">IMF Bz (GSM)</span>
+      </div>
+      <span class="status-tag" data-status-for="imf_bz">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.imf_bz.value">—</strong>
+      <span class="kpi-unit">nT</span>
+    </div>
+    <div class="kpi-sub">
+      <span id="bz-direction">GSM · —</span>
+      <span data-time="measurements.imf_bz.observed_at">—</span>
+    </div>
+  </article>
+</section>
+
+<!-- Full-Width Large Solar Wind Charts -->
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NOAA RTSW · L1 Lagrange Point</span>
+      <h2>Solar Wind Speed (km/s)</h2>
+    </div>
+    <span class="status-tag" data-status-for="solar_wind_speed">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="wind-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">1-minute RTSW proton bulk speed</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="wind-chart" aria-label="Solar wind speed time series"></canvas>
+      <p class="chart-message" id="wind-chart-message">Waiting for NOAA RTSW solar wind speed…</p>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span data-source="measurements.solar_wind_speed.source">NOAA RTSW</span>
+    <span data-time="measurements.solar_wind_speed.observed_at">—</span>
+  </div>
+</article>
+
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NOAA RTSW · GSM Coordinates</span>
+      <h2>Interplanetary Magnetic Field Bz (nT)</h2>
+    </div>
+    <span class="status-tag" data-status-for="imf_bz">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="bz-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">Southward Bz (&lt; 0 nT) enhances magnetospheric coupling</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="bz-chart" aria-label="IMF Bz GSM time series"></canvas>
+      <p class="chart-message" id="bz-chart-message">Waiting for NOAA RTSW magnetic field observations…</p>
+    </div>
+    <div class="bz-bar-wrap">
+      <div class="bz-scale"><span>−20 nT Southward</span><span>0 nT</span><span>+20 nT Northward</span></div>
+      <div class="bz-track"><div class="bz-marker" id="bz-indicator"></div></div>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span data-source="measurements.imf_bz.source">NOAA RTSW</span>
+    <span data-time="measurements.imf_bz.observed_at">—</span>
+  </div>
+</article>
+
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NOAA RTSW · Plasma</span>
+      <h2>Proton Density (cm⁻³)</h2>
+    </div>
+    <span class="status-tag" data-status-for="solar_wind_density">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="wind-density-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">1-minute RTSW proton number density</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="wind-density-chart" aria-label="Solar wind proton density time series"></canvas>
+      <p class="chart-message" id="wind-density-chart-message">Waiting for NOAA proton density series…</p>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span>NOAA RTSW proton density</span>
+    <span data-time="measurements.solar_wind_density.observed_at">—</span>
+  </div>
+</article>
+
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NOAA RTSW · Plasma</span>
+      <h2>Proton Temperature (K)</h2>
+    </div>
+    <span class="status-tag" data-status-for="solar_wind_temperature">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="wind-temp-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">1-minute RTSW proton temperature</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="wind-temp-chart" aria-label="Solar wind proton temperature time series"></canvas>
+      <p class="chart-message" id="wind-temp-chart-message">Waiting for NOAA proton temperature series…</p>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span>NOAA RTSW proton temperature</span>
+    <span data-time="measurements.solar_wind_temperature.observed_at">—</span>
+  </div>
+</article>

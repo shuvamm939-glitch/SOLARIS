@@ -1,0 +1,157 @@
+<section class="panel" aria-label="Display and refresh preferences">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">Application Preferences</span>
+      <h2>Display, Time &amp; Refresh Controls</h2>
+    </div>
+    <span class="status-tag" id="settings-saved-tag">SAVED LOCALLY</span>
+  </div>
+  <div class="panel-body">
+    <div class="settings-grid">
+      <div class="settings-card">
+        <div>
+          <strong>Auto-Refresh Cadence</strong>
+          <small>How often the browser polls /api/dashboard for fresh telemetry</small>
+        </div>
+        <select class="select-input" id="pref-refresh-interval" aria-label="Auto refresh cadence">
+          <option value="0">Manual only</option>
+          <option value="60000">Every 60s</option>
+          <option value="75000" selected>Every 75s (Default)</option>
+          <option value="180000">Every 3 min</option>
+          <option value="300000">Every 5 min</option>
+        </select>
+      </div>
+
+      <div class="settings-card">
+        <div>
+          <strong>Timestamp Display Format</strong>
+          <small>Scientific ISO date-time vs. compact HH:MM:SS UTC labels</small>
+        </div>
+        <select class="select-input" id="pref-time-format" aria-label="Time display format">
+          <option value="full" selected>YYYY-MM-DD HH:MM:SS UTC</option>
+          <option value="compact">HH:MM:SS UTC</option>
+        </select>
+      </div>
+
+      <div class="settings-card">
+        <div>
+          <strong>Chart Crosshair Cursor</strong>
+          <small>Show vertical tracking guideline when hovering over scientific graphs</small>
+        </div>
+        <label class="apple-switch">
+          <input type="checkbox" id="pref-crosshair" checked aria-label="Toggle chart crosshair cursor">
+        </label>
+      </div>
+
+      <div class="settings-card">
+        <div>
+          <strong>Reduce Chart Motion</strong>
+          <small>Disable animated transitions when updating or zooming charts</small>
+        </div>
+        <label class="apple-switch">
+          <input type="checkbox" id="pref-reduce-motion" aria-label="Toggle reduced chart motion">
+        </label>
+      </div>
+    </div>
+
+    <div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+      <button type="button" class="btn btn-primary" id="settings-refresh-now">Force Refresh All Feeds</button>
+      <button type="button" class="btn" id="settings-save-prefs">Apply Preferences</button>
+      <button type="button" class="btn btn-destructive" id="settings-reset-prefs">Reset Preferences</button>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span>Preferences persist in browser localStorage</span>
+    <span>All scientific timestamps remain UTC</span>
+  </div>
+</section>
+
+<section class="panel" aria-label="Data connection diagnostics">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">SERVICE HEALTH &amp; DATA INTEGRITY</span>
+      <h2>System &amp; Upstream API Connections</h2>
+    </div>
+    <span class="status-tag" id="source-summary">CHECKING</span>
+  </div>
+  <div class="panel-body">
+    <div class="settings-grid">
+      <div class="settings-card">
+        <div>
+          <strong>Flask Backend</strong>
+          <small>Local HTTP server and JSON telemetry routes (/api/*)</small>
+        </div>
+        <b data-source-status="backend">CHECKING</b>
+      </div>
+
+      <div class="settings-card">
+        <div>
+          <strong>Local SQLite Database</strong>
+          <small>Observation persistence table (instance/solaris.db)</small>
+        </div>
+        <b data-source-status="database">CHECKING</b>
+      </div>
+
+      <div class="settings-card">
+        <div>
+          <strong>NOAA Space Weather Prediction Center (SWPC)</strong>
+          <small>GOES X-ray/particle flux, RTSW solar wind, Kp, Dst, regions &amp; OVATION aurora</small>
+        </div>
+        <b data-source-status="noaa">CHECKING</b>
+      </div>
+
+      <div class="settings-card">
+        <div>
+          <strong>NASA CCMC DONKI</strong>
+          <small>Solar flare (FLR), CME, geomagnetic storm (GST), and SEP event catalogs</small>
+        </div>
+        <b data-source-status="nasa">CHECKING</b>
+      </div>
+
+      <div class="settings-card">
+        <div>
+          <strong>3D WebGL Renderer</strong>
+          <small>Three.js hardware graphics context for Solar System views</small>
+        </div>
+        <b data-source-status="renderer">CHECKING</b>
+      </div>
+
+      <div class="settings-card">
+        <div>
+          <strong>Last Successful Retrieval</strong>
+          <small>Most recent dashboard refresh timestamp in UTC</small>
+        </div>
+        <b id="last-refresh" class="mono">—</b>
+      </div>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span>Cache cadence: NOAA products ≈ 1–30 min · NASA DONKI ≈ 2 hours</span>
+    <span>Backend status is independent of external API availability</span>
+  </div>
+</section>
+
+<section class="panel" aria-label="Status state definitions">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">TELEMETRY STATUS SEMANTICS</span>
+      <h2>Connection &amp; Freshness States</h2>
+    </div>
+  </div>
+  <div class="panel-body">
+    <div class="grid-3">
+      <div class="mini-stat">
+        <span class="status-connected">CONNECTED</span>
+        <p style="margin: 6px 0 0; font-size: 12.5px; color: var(--text-secondary);">Fresh observation retrieved directly from upstream provider within its expected cadence window.</p>
+      </div>
+      <div class="mini-stat">
+        <span class="status-cached">CACHED / DELAYED</span>
+        <p style="margin: 6px 0 0; font-size: 12.5px; color: var(--text-secondary);"><strong>CACHED</strong> is served from short-lived process cache; <strong>DELAYED</strong> indicates an observation older than its freshness threshold.</p>
+      </div>
+      <div class="mini-stat">
+        <span class="status-error">UNAVAILABLE / ERROR</span>
+        <p style="margin: 6px 0 0; font-size: 12.5px; color: var(--text-secondary);">Upstream endpoint failed or returned no observation. SOLARIS never substitutes fabricated readings.</p>
+      </div>
+    </div>
+  </div>
+</section>

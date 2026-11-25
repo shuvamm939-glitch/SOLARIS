@@ -1,2 +1,14 @@
 {% extends "base.html" %}
-{% block body %}<main class="dashboard-main"><section class="panel section-panel"><h1>Page not found</h1><p>This SOLARIS page does not exist.</p><a class="refresh-button" href="{{ url_for('dashboard.index') }}">Return to dashboard</a></section></main>{% endblock %}
+{% block title %}Page not found — SOLARIS{% endblock %}
+{% block header_kicker %}SOLARIS / 404{% endblock %}
+{% block header_title %}Page Not Found{% endblock %}
+{% block content %}
+<section class="panel empty-state-panel">
+  <div class="empty-state-content">
+    <span class="eyebrow">HTTP 404</span>
+    <h1>Telemetry route not found</h1>
+    <p>The requested SOLARIS view does not exist. Return to the main space weather overview or select a section from the sidebar.</p>
+    <a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Return to Overview</a>
+  </div>
+</section>
+{% endblock %}

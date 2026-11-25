@@ -117,13 +117,16 @@ def _measurement(raw: dict[str, Any], value: float | None, unit: str, source: st
     }
 
 
-def _series(rows: list[dict[str, Any]], predicate, *, limit=180) -> list[dict[str, Any]]:
+def _series(rows: list[dict[str, Any]], predicate, *, limit=180, value_key: str | None = None) -> list[dict[str, Any]]:
     items = []
     for row in rows:
         if not isinstance(row, dict) or not predicate(row):
             continue
         observed = parse_time(row.get("time_tag"))
-        value = number(row.get("flux", row.get("proton_speed", row.get("bz_gsm", row.get("Kp", row.get("dst"))))))
+        if value_key:
+            value = number(row.get(value_key))
+        else:
+            value = number(row.get("flux", row.get("proton_speed", row.get("bz_gsm", row.get("Kp", row.get("dst"))))))
         if observed and value is not None:
             items.append({"time": iso(observed), "value": value})
     items.sort(key=lambda item: item["time"])
@@ -151,9 +154,13 @@ def fetch_bundle(force: bool = False) -> dict[str, Any]:
 
     xray_rows = _rows(raw["xray"])
     xray_predicate = lambda row: "0.1-0.8" in str(row.get("energy", "")).lower().replace(" ", "")
+    xray_short_predicate = lambda row: "0.05-0.4" in str(row.get("energy", "")).lower().replace(" ", "")
     xray = _latest(xray_rows, xray_predicate)
+    xray_short = _latest(xray_rows, xray_short_predicate)
     xray_flux = number(xray.get("flux")) if xray else None
+    xray_short_flux = number(xray_short.get("flux")) if xray_short else None
     xray_time = parse_time(xray.get("time_tag")) if xray else None
+    xray_short_time = parse_time(xray_short.get("time_tag")) if xray_short else None
 
     proton_rows = _rows(raw["proton"])
     electron_rows = _rows(raw["electron"])
@@ -179,17 +186,23 @@ def fetch_bundle(force: bool = False) -> dict[str, Any]:
     aurora = raw["aurora"].get("data") if isinstance(raw["aurora"].get("data"), dict) else None
     alert_rows = _rows(raw["alerts"])
 
+    wind_rows = _rows(raw["wind"])
+    wind_active = lambda row: row.get("active") is True
+    imf_rows = _rows(raw["imf"])
+    imf_active = lambda row: row.get("active") is True
+
     datasets = {
-        "xray": _measurement(raw["xray"], xray_flux, "W/m²", f"NOAA GOES-{xray.get('satellite')} XRS 0.1–0.8 nm" if xray else "NOAA GOES XRS", xray_time, max_age=900, series=_series(xray_rows, xray_predicate)),
+        "xray": _measurement(raw["xray"], xray_flux, "W/m²", f"NOAA GOES-{xray.get('satellite')} XRS 0.1–0.8 nm" if xray else "NOAA GOES XRS", xray_time, max_age=900, series=_series(xray_rows, xray_predicate, limit=360)),
+        "xray_short": _measurement(raw["xray"], xray_short_flux, "W/m²", f"NOAA GOES-{xray_short.get('satellite')} XRS 0.05–0.4 nm" if xray_short else "NOAA GOES XRS Short", xray_short_time, max_age=900, series=_series(xray_rows, xray_short_predicate, limit=360)),
         "xray_class": xray_class(xray_flux),
-        "proton_10": _measurement(raw["proton"], number(proton_10.get("flux")) if proton_10 else None, "pfu", f"NOAA GOES-{proton_10.get('satellite')} ≥10 MeV" if proton_10 else "NOAA GOES integral proton channel", parse_time(proton_10.get("time_tag")) if proton_10 else None, max_age=1800, series=_series(proton_rows, lambda row: _energy_match(row, ">=10 MeV"))),
-        "proton_100": _measurement(raw["proton"], number(proton_100.get("flux")) if proton_100 else None, "pfu", "NOAA GOES integral proton channel ≥100 MeV", parse_time(proton_100.get("time_tag")) if proton_100 else None, max_age=1800),
-        "electron_08": _measurement(raw["electron"], number(electron_08.get("flux")) if electron_08 else None, "electrons cm⁻² s⁻¹ sr⁻¹", "NOAA GOES integral electrons ≥0.8 MeV", parse_time(electron_08.get("time_tag")) if electron_08 else None, max_age=1800),
-        "electron_2": _measurement(raw["electron"], number(electron_2.get("flux")) if electron_2 else None, "electrons cm⁻² s⁻¹ sr⁻¹", "NOAA GOES integral electrons ≥2 MeV", parse_time(electron_2.get("time_tag")) if electron_2 else None, max_age=1800),
-        "solar_wind_speed": _measurement(raw["wind"], speed, "km/s", f"NOAA RTSW {wind.get('source')} proton speed" if wind else "NOAA RTSW solar wind", wind_time, max_age=900, series=_series(_rows(raw["wind"]), lambda row: row.get("active") is True)),
-        "solar_wind_density": _measurement(raw["wind"], density, "cm⁻³", "NOAA RTSW proton density", wind_time, max_age=900),
-        "solar_wind_temperature": _measurement(raw["wind"], temp, "K", "NOAA RTSW proton temperature", wind_time, max_age=900),
-        "imf_bz": _measurement(raw["imf"], number(mag.get("bz_gsm")) if mag else None, "nT", f"NOAA RTSW {mag.get('source')} Bz GSM" if mag else "NOAA RTSW magnetic field", mag_time, max_age=900, series=_series(_rows(raw["imf"]), lambda row: row.get("active") is True)),
+        "proton_10": _measurement(raw["proton"], number(proton_10.get("flux")) if proton_10 else None, "pfu", f"NOAA GOES-{proton_10.get('satellite')} ≥10 MeV" if proton_10 else "NOAA GOES integral proton channel", parse_time(proton_10.get("time_tag")) if proton_10 else None, max_age=1800, series=_series(proton_rows, lambda row: _energy_match(row, ">=10 MeV"), limit=360)),
+        "proton_100": _measurement(raw["proton"], number(proton_100.get("flux")) if proton_100 else None, "pfu", "NOAA GOES integral proton channel ≥100 MeV", parse_time(proton_100.get("time_tag")) if proton_100 else None, max_age=1800, series=_series(proton_rows, lambda row: _energy_match(row, ">=100 MeV"), limit=360)),
+        "electron_08": _measurement(raw["electron"], number(electron_08.get("flux")) if electron_08 else None, "electrons cm⁻² s⁻¹ sr⁻¹", "NOAA GOES integral electrons ≥0.8 MeV", parse_time(electron_08.get("time_tag")) if electron_08 else None, max_age=1800, series=_series(electron_rows, lambda row: _energy_match(row, ">=0.8 MeV"), limit=360)),
+        "electron_2": _measurement(raw["electron"], number(electron_2.get("flux")) if electron_2 else None, "electrons cm⁻² s⁻¹ sr⁻¹", "NOAA GOES integral electrons ≥2 MeV", parse_time(electron_2.get("time_tag")) if electron_2 else None, max_age=1800, series=_series(electron_rows, lambda row: _energy_match(row, ">=2 MeV"), limit=360)),
+        "solar_wind_speed": _measurement(raw["wind"], speed, "km/s", f"NOAA RTSW {wind.get('source')} proton speed" if wind else "NOAA RTSW solar wind", wind_time, max_age=900, series=_series(wind_rows, wind_active, limit=360, value_key="proton_speed")),
+        "solar_wind_density": _measurement(raw["wind"], density, "cm⁻³", "NOAA RTSW proton density", wind_time, max_age=900, series=_series(wind_rows, wind_active, limit=360, value_key="proton_density")),
+        "solar_wind_temperature": _measurement(raw["wind"], temp, "K", "NOAA RTSW proton temperature", wind_time, max_age=900, series=_series(wind_rows, wind_active, limit=360, value_key="proton_temperature")),
+        "imf_bz": {**_measurement(raw["imf"], number(mag.get("bz_gsm")) if mag else None, "nT", f"NOAA RTSW {mag.get('source')} Bz GSM" if mag else "NOAA RTSW magnetic field", mag_time, max_age=900, series=_series(imf_rows, imf_active, limit=360, value_key="bz_gsm")), "bt": number(mag.get("bt")) if mag else None},
         "kp": _measurement(raw["kp"], number(kp_row.get("Kp")) if kp_row else None, "Kp", "NOAA planetary K-index (3-hour)" if kp_row else "NOAA planetary K-index", parse_time(kp_row.get("time_tag")) if kp_row else None, max_age=14400, series=_series(_rows(raw["kp"]), lambda _row: True)),
         "dst": _measurement(raw["dst"], number(dst_row.get("dst")) if dst_row else None, "nT", "WDC Kyoto Dst index", parse_time(dst_row.get("time_tag")) if dst_row else None, max_age=10800, series=_series(_rows(raw["dst"]), lambda _row: True)),
     }

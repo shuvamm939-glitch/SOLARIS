@@ -1,0 +1,165 @@
+<section class="grid-4" aria-label="Geomagnetic status metrics">
+  <article class="kpi-card is-blue">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </span>
+        <span class="kpi-label">Planetary Kp Index</span>
+      </div>
+      <span class="status-tag" data-status-for="kp">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.kp.value">—</strong>
+      <span class="kpi-unit">Kp (3-hour)</span>
+    </div>
+    <div class="kpi-sub">
+      <span id="kp-scale-label">—</span>
+      <span data-time="measurements.kp.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-blue">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span class="kpi-label">Kyoto WDC Dst</span>
+      </div>
+      <span class="status-tag" data-status-for="dst">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.dst.value">—</strong>
+      <span class="kpi-unit">nT</span>
+    </div>
+    <div class="kpi-sub">
+      <span id="geomag-condition">Ring current index</span>
+      <span data-time="measurements.dst.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <span class="kpi-label">Storm Conditions</span>
+      </div>
+      <span class="status-tag" id="overall-status-tag">CHECKING</span>
+    </div>
+    <div class="kpi-condition" id="kp-storm-level">Evaluating Kp…</div>
+    <div class="kpi-sub">
+      <span>NOAA G-Scale (G0–G5)</span>
+      <span>Derived from Kp</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-violet">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </span>
+        <span class="kpi-label">IMF Bz Coupling</span>
+      </div>
+      <span class="status-tag" data-status-for="imf_bz">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.imf_bz.value">—</strong>
+      <span class="kpi-unit">nT</span>
+    </div>
+    <div class="kpi-sub">
+      <span id="bz-direction">GSM · —</span>
+      <span data-time="measurements.imf_bz.observed_at">—</span>
+    </div>
+  </article>
+</section>
+
+<!-- Large Full-Width Geomagnetic Charts -->
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NOAA SWPC · 3-Hour Intervals</span>
+      <h2>Planetary K-Index History (0–9 Kp)</h2>
+    </div>
+    <span class="status-tag" data-status-for="kp">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="kp-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">Color-coded by NOAA G-scale thresholds (Kp ≥ 5 storm)</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="kp-chart" aria-label="NOAA Kp index history"></canvas>
+      <p class="chart-message" id="kp-chart-message">Waiting for NOAA Kp observations…</p>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span data-source="measurements.kp.source">NOAA SWPC</span>
+    <span data-time="measurements.kp.observed_at">—</span>
+  </div>
+</article>
+
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">World Data Center for Geomagnetism, Kyoto</span>
+      <h2>Disturbance Storm Time (Dst) Index (nT)</h2>
+    </div>
+    <span class="status-tag" data-status-for="dst">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="dst-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">Hourly equatorial ring-current disturbance</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="dst-chart" aria-label="Kyoto Dst index history"></canvas>
+      <p class="chart-message" id="dst-chart-message">Waiting for Kyoto Dst observations…</p>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span data-source="measurements.dst.source">WDC Kyoto</span>
+    <span data-time="measurements.dst.observed_at">—</span>
+  </div>
+</article>
+
+<section class="panel" aria-label="Geomagnetic storm records">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NASA CCMC DONKI · Recent 7 Days</span>
+      <h2>Geomagnetic Storm (GST) Events</h2>
+    </div>
+    <span class="status-tag" id="gst-count">CHECKING</span>
+  </div>
+  <div class="panel-body">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>Start UTC</th><th>Event</th><th>Detail / Kp</th><th>Source</th></tr>
+        </thead>
+        <tbody id="gst-rows">
+          <tr><td colspan="4"><div class="table-empty"><strong>Loading NASA DONKI geomagnetic storm records…</strong></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span>Storm records from NASA DONKI GST catalog</span>
+    <span>Click any row to view full record</span>
+  </div>
+</section>

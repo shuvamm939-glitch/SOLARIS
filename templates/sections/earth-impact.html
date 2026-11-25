@@ -1,0 +1,78 @@
+<section class="grid-impact" aria-label="Earth impact and aurora forecast">
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <span class="panel-kicker">NOAA OVATION Prime</span>
+        <h2>Aurora Probability Forecast (North &amp; South Poles)</h2>
+      </div>
+      <span class="status-tag" data-status-for="aurora">LOADING</span>
+    </div>
+    <div class="panel-body">
+      <div class="aurora-map large-aurora">
+        <canvas id="aurora-canvas" aria-label="Polar stereographic aurora probability plot"></canvas>
+        <p class="aurora-overlay" id="aurora-message">Loading official NOAA OVATION forecast…</p>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <span>Observation: <b data-time="aurora.observation_time">—</b></span>
+      <span>Forecast valid: <b data-time="aurora.forecast_time">—</b></span>
+    </div>
+  </article>
+
+  <div class="list-stack" style="gap: 16px;">
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">Geomagnetic Indices</span>
+          <h2>Current Published Earth-Space Conditions</h2>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="metric-pair-grid">
+          <div class="mini-stat">
+            <span>Planetary Kp (3h)</span>
+            <strong><b data-value="measurements.kp.value">—</b> <small>Kp</small></strong>
+          </div>
+          <div class="mini-stat">
+            <span>WDC Kyoto Dst</span>
+            <strong><b data-value="measurements.dst.value">—</b> <small>nT</small></strong>
+          </div>
+          <div class="mini-stat">
+            <span>Solar wind speed</span>
+            <strong><b data-value="measurements.solar_wind_speed.value">—</b> <small>km/s</small></strong>
+          </div>
+          <div class="mini-stat">
+            <span>IMF Bz (GSM)</span>
+            <strong><b data-value="measurements.imf_bz.value">—</b> <small>nT</small></strong>
+          </div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span data-source="measurements.kp.source">NOAA SWPC</span>
+        <span data-time="measurements.kp.observed_at">—</span>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">NOAA SWPC · Unexpired</span>
+          <h2>Active Space Weather Alerts</h2>
+        </div>
+        <span class="status-tag" id="active-alerts-count">CHECKING</span>
+      </div>
+      <div class="panel-body">
+        <div id="active-alerts-list" class="list-stack">
+          <p class="empty-copy">Checking active NOAA SWPC alerts…</p>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span>Expired archive alerts filtered out</span>
+        <a class="action-link" href="{{ url_for('dashboard.section_page', section='events') }}">
+          <span>All events</span>
+          <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
+        </a>
+      </div>
+    </article>
+  </div>
+</section>

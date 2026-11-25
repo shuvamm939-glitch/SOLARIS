@@ -1,0 +1,145 @@
+<div class="solar-explorer-layout">
+  <aside class="panel" aria-label="Celestial body selection">
+    <div class="panel-header">
+      <div>
+        <span class="panel-kicker">HELIOCENTRIC SYSTEM</span>
+        <h2>Celestial Bodies</h2>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="planet-selector-list" role="group" aria-label="Select celestial body">
+        <button type="button" class="planet-select-btn is-selected" data-select-planet="System">
+          <span>Full Solar System</span><small>Overview</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Sun">
+          <span>Sun</span><small>G2V</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Mercury">
+          <span>Mercury</span><small>0.39 AU</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Venus">
+          <span>Venus</span><small>0.72 AU</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Earth">
+          <span>Earth</span><small>1.00 AU</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Moon">
+          <span>Moon</span><small>Earth sat.</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Mars">
+          <span>Mars</span><small>1.52 AU</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Jupiter">
+          <span>Jupiter</span><small>5.20 AU</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Saturn">
+          <span>Saturn</span><small>9.58 AU</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Uranus">
+          <span>Uranus</span><small>19.2 AU</small>
+        </button>
+        <button type="button" class="planet-select-btn" data-select-planet="Neptune">
+          <span>Neptune</span><small>30.1 AU</small>
+        </button>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <span>Educational model</span>
+      <span>Not to scale</span>
+    </div>
+  </aside>
+
+  <section class="stage-panel" aria-label="Interactive 3D solar system viewport">
+    <div class="stage-toolbar">
+      <div class="segmented" role="group" aria-label="Visualization mode">
+        <button class="view-tab is-selected" type="button" data-view="space" aria-pressed="true">SPACE VIEW · 3D</button>
+        <button class="view-tab" type="button" data-view="observation" aria-pressed="false">SOLAR OBSERVATION · SDO AIA 171 Å</button>
+      </div>
+      <div class="simulation-note">
+        <i aria-hidden="true"></i>
+        <span>SIMULATED ORBITS · TEXTURES: SOLAR SYSTEM SCOPE (CC BY 4.0)</span>
+      </div>
+    </div>
+
+    <div class="solar-stage is-dedicated" id="solar-stage">
+      <div id="space-view" class="space-view">
+        <canvas id="solar-system-canvas" aria-label="Interactive three-dimensional solar system"></canvas>
+
+        <div class="stage-overlay-top">
+          <div class="stage-caption">
+            <div class="stage-caption-title"><i aria-hidden="true"></i><span>SOLAR SYSTEM EXPLORER</span></div>
+            <small>Select a body from the panel or click in 3D space to track it</small>
+          </div>
+          <div class="scene-controls">
+            <button type="button" id="zoom-in" title="Zoom in">Zoom +</button>
+            <button type="button" id="zoom-out" title="Zoom out">Zoom −</button>
+            <button type="button" id="reset-camera" title="Reset camera view">Reset view</button>
+            <button type="button" id="toggle-animation" aria-pressed="false">Pause</button>
+            <button type="button" id="stage-fullscreen" title="Fullscreen viewport">Fullscreen</button>
+          </div>
+        </div>
+
+        <div id="planet-tooltip" class="planet-tooltip" role="status" hidden></div>
+
+        <div class="stage-overlay-bottom">
+          <div class="engine-badge" id="engine-status"><i aria-hidden="true"></i><span>3D ENGINE STARTING</span></div>
+        </div>
+      </div>
+
+      <div id="webgl-fallback" class="webgl-fallback" hidden>
+        <strong>3D view unavailable</strong>
+        <span>WebGL could not be started in this browser. Switch to Solar Observation mode to inspect NASA SDO imagery.</span>
+      </div>
+
+      <div id="observation-view" class="observation-view" hidden>
+        <div class="observation-heading">
+          <div>
+            <span class="panel-kicker">NASA SOLAR DYNAMICS OBSERVATORY</span>
+            <strong>AIA 171 Å · Latest official EUV observation</strong>
+          </div>
+          <div class="observation-actions">
+            <span id="observation-time">Checking source…</span>
+            <button id="refresh-observation" type="button">Refresh image</button>
+            <button id="observation-fullscreen" type="button">Fullscreen</button>
+          </div>
+        </div>
+        <div class="observation-frame">
+          <img id="observation-image" alt="Latest NASA Solar Dynamics Observatory image in the 171 angstrom channel" hidden>
+          <div class="image-loading" id="observation-loading">Connecting to NASA SDO…</div>
+        </div>
+        <p class="image-credit">Source: NASA/SDO · AIA 171 Å · Real-time solar extreme ultraviolet observation.</p>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" id="explorer-planet-panel" aria-label="Selected celestial body information">
+    <div class="panel-header">
+      <div>
+        <span class="panel-kicker" id="explorer-planet-type">G2V MAIN-SEQUENCE STAR</span>
+        <h2 id="explorer-planet-name">Sun</h2>
+      </div>
+    </div>
+    <div class="panel-body">
+      <dl class="planet-info-dl">
+        <div><dt>Mean radius</dt><dd id="explorer-planet-radius">696,340 km</dd></div>
+        <div><dt>Distance from Sun</dt><dd id="explorer-planet-distance">0 AU (Barycenter)</dd></div>
+        <div><dt>Orbital period</dt><dd id="explorer-planet-orbit">225–250 Myr (Galactic)</dd></div>
+        <div><dt>Rotation period</dt><dd id="explorer-planet-rotation">25.05 d (equator)</dd></div>
+      </dl>
+      <p id="explorer-planet-description" style="margin: 14px 0 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6;">
+        Central star driving heliospheric solar wind, flares, and coronal mass ejections. Surface motion here is illustrative.
+      </p>
+
+      <div class="mini-stat" style="margin-top: 18px;">
+        <span>SIMULATION NOTICE</span>
+        <p style="margin: 6px 0 0; font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+          Planetary radii, orbital spacings, and orbital speeds are compressed for interactive exploration. This 3D view is not a live ephemeris; switch to <strong>Solar Observation</strong> for real NASA SDO EUV imagery.
+        </p>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <span>Double-click canvas to reset</span>
+      <span>Scroll to zoom</span>
+    </div>
+  </aside>
+</div>

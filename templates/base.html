@@ -3,21 +3,81 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#050709">
-    <meta name="description" content="SOLARIS space weather monitoring dashboard">
-    <title>{% block title %}SOLARIS — Space Weather Intelligence Platform{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/console.css') }}?v=electron-feed-2">
+    <meta name="theme-color" content="#06090f">
+    <meta name="description" content="SOLARIS space weather research and monitoring platform">
+    <title>{% block title %}SOLARIS — Space Weather Research Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}?v=solaris-v7">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=solaris-v7">
     <script type="importmap">
       {"imports":{"three":"{{ url_for('static', filename='vendor/three/three.module.js') }}","three/addons/":"{{ url_for('static', filename='vendor/three/') }}"}}
     </script>
     {% block head %}{% endblock %}
   </head>
-  <body>
-    {% block body %}{% endblock %}
+  <body class="has-sidebar">
+    <div class="app-layout" id="app-layout">
+      {% include "partials/sidebar.html" %}
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+              </svg>
+            </button>
+            <div class="topbar-brand-mobile">
+              <span class="brand-mark small" aria-hidden="true"></span>
+              <strong>SOLARIS</strong>
+            </div>
+            <div class="topbar-context">
+              <span class="context-kicker">{% block header_kicker %}Space Weather Observatory{% endblock %}</span>
+              <span class="context-title">{% block header_title %}Mission Overview{% endblock %}</span>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div class="telemetry-meta">
+              <div class="meta-chip" title="Current Coordinated Universal Time">
+                <span class="meta-label">UTC</span>
+                <time class="utc-clock" id="utc-clock">--:--:--</time>
+              </div>
+              <div class="meta-chip hide-sm" title="Latest backend retrieval timestamp">
+                <span class="meta-label">LAST UPDATE</span>
+                <span class="meta-value" id="last-update-header">—</span>
+              </div>
+              <div class="connection-pill is-loading" id="app-status" title="Server and external API connection status">
+                <i aria-hidden="true"></i>
+                <span>CONNECTING</span>
+              </div>
+            </div>
+
+            <div class="topbar-actions">
+              <button class="btn btn-primary" id="refresh-data" type="button" title="Fetch latest observations from NOAA and NASA">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                <span>Refresh</span>
+              </button>
+              <button class="icon-button" id="fullscreen-button" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              </button>
+              <a class="icon-button" href="{{ url_for('dashboard.section_page', section='settings') }}" aria-label="Settings and connections" title="Connections &amp; Settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main class="main-content" id="{% block main_id %}dashboard{% endblock %}" {% block main_attrs %}{% endblock %}>
+          {% block content %}{% endblock %}
+          <footer class="page-footer">
+            <span>SOLARIS · SPACE WEATHER MONITORING PLATFORM</span>
+            <span>All timestamps in UTC · Data retrieved from NOAA SWPC, NASA CCMC DONKI, WDC Kyoto, NASA SDO &amp; GFZ Potsdam</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+
     <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=electron-feed-2" defer></script>
-    <script type="module" src="{{ url_for('static', filename='js/solar_system.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=solaris-v6" defer></script>
+    <script type="module" src="{{ url_for('static', filename='js/solar_system.js') }}?v=solaris-v6"></script>
   </body>
 </html>

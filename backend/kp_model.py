@@ -239,6 +239,39 @@ def predict_next_kp(series: list[dict[str, Any]], model: dict[str, Any]) -> dict
     }
 
 
+def backtest_recent_series(series: list[dict[str, Any]], model: dict[str, Any]) -> list[dict[str, Any]]:
+    """Compute one-step-ahead model predictions over consecutive 3-hour Kp points."""
+    points = []
+    for item in series:
+        try:
+            stamp = datetime.fromisoformat(str(item["time"]).replace("Z", "+00:00")).astimezone(timezone.utc)
+            value = float(item["value"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if math.isfinite(value) and 0 <= value <= 9:
+            points.append((stamp, value))
+    points.sort(key=lambda item: item[0])
+    if len(points) < 10:
+        return []
+    interval = timedelta(hours=3)
+    comparison: list[dict[str, Any]] = []
+    coefficients = model.get("coefficients", [])
+    if len(coefficients) != FEATURE_COUNT:
+        return []
+    for i in range(9, len(points)):
+        window = points[i - 9:i + 1]
+        if any(window[j][0] - window[j - 1][0] != interval for j in range(1, len(window))):
+            continue
+        prior = [val for _, val in window[:-1]]
+        pred = round(_predict(_features(prior, window[-2][0].hour), coefficients), 2)
+        comparison.append({
+            "time": window[-1][0].isoformat().replace("+00:00", "Z"),
+            "actual": round(window[-1][1], 2),
+            "predicted": pred,
+        })
+    return comparison
+
+
 def training_status() -> dict[str, Any]:
     with _job_lock:
         return dict(_job)

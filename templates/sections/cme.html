@@ -1,0 +1,93 @@
+<section class="grid-3" aria-label="CME summary">
+  <article class="kpi-card is-solar">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 10 10"/><path d="M12 6a6 6 0 0 1 6 6"/><circle cx="12" cy="12" r="2.2"/></svg>
+        </span>
+        <span class="kpi-label">CMEs (Last 7 Days)</span>
+      </div>
+      <span class="status-tag" data-source-status="nasa">CHECKING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" id="cme-total-count">—</strong>
+      <span class="kpi-unit">events</span>
+    </div>
+    <div class="kpi-sub">
+      <span>NASA CCMC DONKI catalog</span>
+      <span id="cme-latest-time">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </span>
+        <span class="kpi-label">Peak Reported Speed</span>
+      </div>
+      <span class="status-tag" data-source-status="nasa">CHECKING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" id="cme-max-speed">—</strong>
+      <span class="kpi-unit">km/s</span>
+    </div>
+    <div class="kpi-sub">
+      <span>From available DONKI analyses</span>
+      <span>Linear / Enlil fit</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-blue">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+        </span>
+        <span class="kpi-label">Earth-Impact Analyses</span>
+      </div>
+      <span class="status-tag" data-source-status="nasa">CHECKING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" id="cme-earth-count">—</strong>
+      <span class="kpi-unit">with ENLIL</span>
+    </div>
+    <div class="kpi-sub">
+      <span>Shown only when in DONKI record</span>
+      <span>WSA-ENLIL + Cone</span>
+    </div>
+  </article>
+</section>
+
+<section class="panel" aria-label="Coronal mass ejection records">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NASA CCMC DONKI · Recent 7 Days</span>
+      <h2>Coronal Mass Ejection Timeline &amp; Analyses</h2>
+    </div>
+    <span class="status-tag" data-source-status="nasa">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Start UTC</th>
+            <th>CME / Source</th>
+            <th>Speed &amp; Direction</th>
+            <th>Earth-Impact Analysis</th>
+            <th>Catalog</th>
+          </tr>
+        </thead>
+        <tbody id="cme-rows">
+          <tr><td colspan="5"><div class="table-empty"><strong>Loading NASA DONKI CME catalog…</strong></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span>Earth-impact rows reflect actual DONKI ENLIL entries only</span>
+    <span>Source: NASA CCMC DONKI</span>
+  </div>
+</section>

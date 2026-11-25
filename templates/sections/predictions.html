@@ -1,0 +1,102 @@
+<div class="prediction-banner" role="note">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+  <span><strong>Experimental Research Model:</strong> This Ridge autoregressive model uses GFZ Potsdam definitive Kp history and UTC harmonics. It is not an official NOAA SWPC operational forecast.</span>
+</div>
+
+<section class="grid-impact" id="prediction-page">
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <span class="panel-kicker">3-Hour Kp Autoregression</span>
+        <h2 id="prediction-title">Kp Forecast Model</h2>
+      </div>
+      <span class="status-tag tag-violet" id="prediction-model-state">CHECKING</span>
+    </div>
+    <div class="panel-body">
+      <p id="prediction-message" style="margin: 0 0 16px; color: var(--text-secondary);">
+        Checking model status and latest NOAA Kp input sequence…
+      </p>
+
+      <div class="mini-stat" id="prediction-result" hidden style="margin-bottom: 16px; padding: 18px;">
+        <span>Next 3-hour predicted Kp</span>
+        <div class="prediction-hero-value" id="prediction-value">—</div>
+        <small id="prediction-valid-at" style="display: block; margin-top: 6px; color: var(--text-secondary);"></small>
+      </div>
+
+      <div class="metric-pair-grid">
+        <div class="mini-stat">
+          <span>Forecast status</span>
+          <strong id="prediction-forecast-state" style="font-size: 15px;">UNAVAILABLE</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Baseline improvement</span>
+          <strong id="prediction-improvement" style="font-size: 15px;">—</strong>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+        <button class="btn btn-primary" id="train-model-button" type="button">Train &amp; activate Kp model</button>
+        <span id="training-progress" aria-live="polite" style="font-size: 13px; color: var(--solar-bright);"></span>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <span>GFZ Potsdam definitive Kp archive (CC BY 4.0)</span>
+      <span>Activation requires beating persistence MAE</span>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <span class="panel-kicker">Training &amp; Holdout Evaluation</span>
+        <h2>Model Provenance &amp; Metrics</h2>
+      </div>
+    </div>
+    <div class="panel-body">
+      <dl class="planet-info-dl" id="prediction-metrics">
+        <div><dt>Model name</dt><dd id="prediction-model-name">—</dd></div>
+        <div><dt>Training window</dt><dd id="prediction-training-window">—</dd></div>
+        <div><dt>Training examples</dt><dd id="prediction-train-samples">—</dd></div>
+        <div><dt>Validation examples (20% holdout)</dt><dd id="prediction-samples">—</dd></div>
+        <div><dt>Holdout MAE</dt><dd id="prediction-mae">—</dd></div>
+        <div><dt>Holdout RMSE</dt><dd id="prediction-rmse">—</dd></div>
+        <div><dt>Persistence baseline MAE</dt><dd id="prediction-baseline">—</dd></div>
+        <div><dt>Trained at (UTC)</dt><dd id="prediction-trained-at">—</dd></div>
+      </dl>
+    </div>
+    <div class="panel-footer">
+      <span>Chronological 80/20 split</span>
+      <span>9 consecutive 3h inputs</span>
+    </div>
+  </article>
+</section>
+
+<section class="panel" aria-label="Actual versus predicted Kp chart">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">RECENT NOAA 3-HOUR SERIES</span>
+      <h2>Actual vs. One-Step Model Predicted Kp</h2>
+    </div>
+    <span class="mono" id="prediction-comparison-meta" style="font-size: 11px; color: var(--text-muted);">—</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="prediction-comparison-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">Click legend items to toggle Actual vs. Predicted series</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="prediction-comparison-chart" aria-label="Actual versus predicted Kp chart"></canvas>
+      <p class="chart-message" id="prediction-comparison-message">Activate a trained model and load fresh NOAA Kp data to compare recent intervals.</p>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span>Computed strictly from consecutive NOAA Kp observations using activated model coefficients</span>
+    <span>0–9 Kp scale</span>
+  </div>
+</section>

@@ -1,0 +1,186 @@
+<div class="toolbar-row" aria-label="Historical parameter and range selection">
+  <div class="control-group">
+    <label class="control-label" for="analytics-product">Primary parameter</label>
+    <select class="select-input" id="analytics-product">
+      <option value="xray">Solar X-Ray Flux 0.1–0.8 nm (W/m²)</option>
+      <option value="xray_short">Solar X-Ray Flux 0.05–0.4 nm (W/m²)</option>
+      <option value="solar_wind_speed">Solar Wind Speed (km/s)</option>
+      <option value="solar_wind_density">Proton Density (cm⁻³)</option>
+      <option value="solar_wind_temperature">Proton Temperature (K)</option>
+      <option value="imf_bz">IMF Bz GSM (nT)</option>
+      <option value="kp">Planetary K-Index (Kp)</option>
+      <option value="dst">Kyoto Dst Index (nT)</option>
+      <option value="proton_10">Proton Flux ≥10 MeV (pfu)</option>
+    </select>
+
+    <label class="control-label" for="analytics-compare">Compare with</label>
+    <select class="select-input" id="analytics-compare">
+      <option value="">None (Single parameter)</option>
+      <option value="imf_bz">IMF Bz GSM (nT)</option>
+      <option value="solar_wind_speed">Solar Wind Speed (km/s)</option>
+      <option value="solar_wind_density">Proton Density (cm⁻³)</option>
+      <option value="kp">Planetary K-Index (Kp)</option>
+      <option value="dst">Kyoto Dst Index (nT)</option>
+      <option value="xray">Solar X-Ray Flux 0.1–0.8 nm (W/m²)</option>
+    </select>
+
+    <label class="control-label" for="analytics-range">Time window</label>
+    <select class="select-input" id="analytics-range">
+      <option value="live" selected>Latest Live Buffer (NOAA)</option>
+      <option value="24">Last 24 Hours (SQLite)</option>
+      <option value="168">Last 7 Days (SQLite)</option>
+      <option value="720">Last 30 Days (SQLite)</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <span class="status-tag" id="analytics-status">READY</span>
+    <span class="mono" id="analytics-point-count" style="font-size: 11.5px; color: var(--text-muted);">—</span>
+  </div>
+</div>
+
+<!-- Large Primary Historical & Comparison Analysis Chart -->
+<section class="panel" aria-label="Selected historical parameter chart">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker" id="analytics-chart-kicker">HISTORICAL &amp; COMPARISON ANALYSIS</span>
+      <h2 id="analytics-chart-title">Solar X-Ray Flux (0.1–0.8 nm)</h2>
+    </div>
+    <span class="mono" id="analytics-chart-unit" style="font-size: 11.5px; color: var(--text-secondary);">Unit: W/m²</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="analytics-main-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <div class="chart-zoom-group">
+        <button type="button" class="btn btn-sm" id="toggle-analytics-table">Inspect observations</button>
+      </div>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="analytics-main-chart" aria-label="Selected historical parameter chart"></canvas>
+      <p class="chart-message" id="analytics-main-message">Loading historical observations…</p>
+    </div>
+
+    <div id="analytics-table-wrap" class="table-scroll" hidden style="margin-top: 14px; max-height: 260px;">
+      <table class="data-table">
+        <thead>
+          <tr><th>OBSERVATION TIME (UTC)</th><th>PRIMARY VALUE</th><th>COMPARISON VALUE</th></tr>
+        </thead>
+        <tbody id="analytics-observation-rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span id="analytics-source-note">Source: NOAA live product buffer / SQLite observation store</span>
+    <span id="analytics-window-note">—</span>
+  </div>
+</section>
+
+<!-- Full-Width Detailed Scientific Analysis Charts -->
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NOAA GOES · DUAL-CHANNEL XRS</span>
+      <h2>Solar X-Ray Analysis (0.1–0.8 nm &amp; 0.05–0.4 nm)</h2>
+    </div>
+    <span class="status-tag" data-status-for="xray">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="xray-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">Logarithmic flux scale · Click legend to toggle energy channels</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="xray-chart"></canvas>
+      <p class="chart-message" id="xray-chart-message">Loading GOES measurements…</p>
+    </div>
+  </div>
+</article>
+
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NOAA RTSW · L1 SOLAR WIND</span>
+      <h2>Solar Wind Speed Analysis (km/s)</h2>
+    </div>
+    <span class="status-tag" data-status-for="solar_wind_speed">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="wind-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">Real-time L1 plasma stream velocity</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="wind-chart"></canvas>
+      <p class="chart-message" id="wind-chart-message">Loading solar wind speed…</p>
+    </div>
+  </div>
+</article>
+
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NOAA SWPC · 3-HOUR INTERVALS</span>
+      <h2>Planetary K-Index Analysis (Kp)</h2>
+    </div>
+    <span class="status-tag" data-status-for="kp">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="kp-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">Planetary geomagnetic disturbance index</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="kp-chart"></canvas>
+      <p class="chart-message" id="kp-chart-message">Loading Kp index history…</p>
+    </div>
+  </div>
+</article>
+
+<article class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">WDC KYOTO</span>
+      <h2>Dst Index Analysis (nT)</h2>
+    </div>
+    <span class="status-tag" data-status-for="dst">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="dst-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">Equatorial ring-current storm index</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="dst-chart"></canvas>
+      <p class="chart-message" id="dst-chart-message">Loading Dst index history…</p>
+    </div>
+  </div>
+</article>

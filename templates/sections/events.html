@@ -1,0 +1,37 @@
+<section class="panel" aria-label="Space weather events timeline">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NASA CCMC DONKI · NOAA SWPC</span>
+      <h2>Space Weather Event &amp; Alert Timeline</h2>
+    </div>
+    <span class="status-tag" id="event-count">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar" style="margin-bottom: 14px;">
+      <div class="event-filters" role="group" aria-label="Filter events by category" style="margin-bottom: 0;">
+        <button class="filter-chip is-active" data-filter="all" aria-pressed="true" type="button">All</button>
+        <button class="filter-chip" data-filter="FLR" aria-pressed="false" type="button">Solar Flares (FLR)</button>
+        <button class="filter-chip" data-filter="CME" aria-pressed="false" type="button">CMEs</button>
+        <button class="filter-chip" data-filter="GST" aria-pressed="false" type="button">Geomagnetic (GST)</button>
+        <button class="filter-chip" data-filter="SEP" aria-pressed="false" type="button">Particle Events (SEP)</button>
+        <button class="filter-chip" data-filter="NOAA alert" aria-pressed="false" type="button">NOAA Alerts</button>
+      </div>
+      <input type="search" class="search-input" id="event-search" placeholder="Search events, class, ID, or note…" aria-label="Search space weather events">
+    </div>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>UTC TIME</th><th>EVENT</th><th>DETAIL / SEVERITY</th><th>SOURCE</th></tr>
+        </thead>
+        <tbody id="event-rows">
+          <tr><td colspan="4"><div class="table-empty"><strong>Loading official event records…</strong></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span>Click an event title to inspect details and source links</span>
+    <span id="events-updated">—</span>
+  </div>
+</section>

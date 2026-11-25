@@ -1,81 +1,465 @@
 {% extends "base.html" %}
-{% block body %}
-<div class="app-shell">
-  <header class="topbar">
-    <a class="brand" href="{{ url_for('dashboard.index') }}" aria-label="SOLARIS home"><span class="brand-mark" aria-hidden="true"><i></i></span><span class="brand-copy"><strong>SOLARIS</strong><small>SPACE WEATHER INTELLIGENCE</small></span></a>
-    <nav class="main-nav" aria-label="Main navigation">
-      <a class="nav-link is-active" href="{{ url_for('dashboard.index') }}">Dashboard</a>
-      <a class="nav-link" href="{{ url_for('dashboard.section_page', section='events') }}">Events</a>
-      <a class="nav-link" href="{{ url_for('dashboard.section_page', section='analytics') }}">Analytics</a>
-      <a class="nav-link" href="{{ url_for('dashboard.section_page', section='predictions') }}">Predictions</a>
-      <a class="nav-link" href="{{ url_for('dashboard.section_page', section='cme') }}">CME Monitor</a>
-      <a class="nav-link" href="{{ url_for('dashboard.section_page', section='earth-impact') }}">Earth Impact</a>
-      <a class="nav-link" href="{{ url_for('dashboard.section_page', section='settings') }}">Settings</a>
-    </nav>
-    <div class="top-actions"><span id="app-status" class="connection-pill is-loading"><i></i><span>CONNECTING</span></span><time class="utc-clock" id="utc-clock">--:--:-- <small>UTC</small></time><button class="icon-button" id="fullscreen-button" type="button" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4M13 3h4v4M17 13v4h-4M3 13v4h4"/></svg></button></div>
-  </header>
+{% block title %}SOLARIS — Space Weather Research &amp; Monitoring Platform{% endblock %}
+{% block header_kicker %}Real-Time Observatory{% endblock %}
+{% block header_title %}Space Weather Overview{% endblock %}
+{% block main_id %}dashboard{% endblock %}
 
-  <main id="dashboard" class="dashboard-main">
-    <div class="page-heading"><div><p class="eyebrow">SPACE WEATHER / REAL-TIME OBSERVATORY</p><h1>Mission overview</h1></div><div class="heading-status"><span id="refresh-state">Loading official observations…</span><span class="status-divider"></span><span>All times UTC</span><button class="refresh-button" id="refresh-data" type="button" title="Fetch the latest data">↻ <span>Refresh</span></button></div></div>
-    <div class="dashboard-grid">
-      <aside class="side-column left-column" aria-label="Solar measurements">
-        <section class="panel measure-panel" id="solar-flux">
-          <div class="panel-heading"><div><span class="panel-kicker">GOES / XRS · 0.1–0.8 nm</span><h2>X-ray flux</h2></div><span class="status-tag" data-status-for="xray">LOADING</span></div>
-          <div class="measure-value"><strong data-value="measurements.xray.value">—</strong><span data-unit="measurements.xray.unit">W/m²</span></div>
-          <div class="classification"><span>FLARE CLASS</span><b data-value="measurements.xray_class">—</b></div>
-          <div class="chart-wrap"><canvas id="xray-chart" aria-label="GOES X-ray flux observations"></canvas><p class="chart-message" id="xray-chart-message">Waiting for NOAA observations</p></div>
-          <div class="source-foot"><span data-source="measurements.xray.source">NOAA SWPC</span><span data-time="measurements.xray.observed_at">—</span></div>
-        </section>
-        <section class="panel compact-panel">
-          <div class="panel-heading"><div><span class="panel-kicker">GOES / PARTICLES</span><h2>Proton flux</h2></div><span class="status-tag" data-status-for="proton_10">LOADING</span></div>
-          <div class="particle-row"><span>≥10 MeV</span><strong><span class="value-text" data-value="measurements.proton_10.value">—</span> <small>pfu</small></strong></div>
-          <div class="particle-row"><span>≥100 MeV</span><strong><span class="value-text" data-value="measurements.proton_100.value">—</span> <small>pfu</small></strong></div>
-          <div class="source-foot"><span data-source="measurements.proton_10.source">NOAA GOES</span><span data-time="measurements.proton_10.observed_at">—</span></div>
-        </section>
-        <section class="panel compact-panel electron-panel">
-          <div class="panel-heading"><div><span class="panel-kicker">GOES / PARTICLES</span><h2>Electron flux</h2></div><span class="status-tag" data-status-for="electron_2">LOADING</span></div>
-          <div class="particle-row"><span>≥0.8 MeV</span><strong><span class="value-text" data-value="measurements.electron_08.value">—</span> <small>e⁻/cm²·s·sr</small></strong></div>
-          <div class="particle-row"><span>≥2 MeV</span><strong><span class="value-text" data-value="measurements.electron_2.value">—</span> <small>e⁻/cm²·s·sr</small></strong></div>
-          <div class="source-foot"><span title="The current NOAA product publishes the ≥2 MeV channel; it does not include a ≥0.8 MeV reading.">NOAA GOES · ≥0.8 MeV not published</span><span data-time="measurements.electron_2.observed_at">—</span></div>
-        </section>
-        <section class="panel region-panel">
-          <div class="panel-heading"><div><span class="panel-kicker">NOAA SWPC</span><h2>Active solar regions</h2></div><span class="status-tag" data-status-for="regions">LOADING</span></div>
-          <div id="regions-list" class="regions-list"><p class="empty-copy">Loading active region observations…</p></div>
-          <div class="source-foot"><span>NOAA solar regions product</span><span data-time="regions.observed_at">—</span></div>
-        </section>
-      </aside>
+{% block content %}
+<div class="page-intro">
+  <div>
+    <p class="eyebrow">Space Weather Observatory</p>
+    <h1>Mission Overview</h1>
+    <p class="section-description">Live space-weather telemetry from NOAA SWPC, NASA CCMC DONKI, and Kyoto WDC.</p>
+  </div>
+  <div class="intro-meta">
+    <span id="refresh-state">Loading observations…</span>
+  </div>
+</div>
 
-      <section class="center-column" aria-label="Solar system visualization">
-        <div class="center-toolbar"><div class="view-tabs" role="group" aria-label="Visualization mode"><button class="view-tab is-selected" type="button" data-view="space" aria-pressed="true">SPACE VIEW</button><button class="view-tab" type="button" data-view="observation" aria-pressed="false">SOLAR OBSERVATION</button></div><span class="simulation-label"><i></i> SIMULATED ORBITS · NOT TO SCALE</span></div>
-        <div class="wind-strip" aria-label="Latest NOAA solar wind measurements">
-          <div class="wind-metric"><span>WIND SPEED</span><strong><b data-value="measurements.solar_wind_speed.value">—</b> <small>km/s</small></strong><em data-time="measurements.solar_wind_speed.observed_at">NO OBSERVATION</em></div>
-          <div class="wind-metric"><span>PROTON DENSITY</span><strong><b data-value="measurements.solar_wind_density.value">—</b> <small>cm⁻³</small></strong><em data-time="measurements.solar_wind_density.observed_at">NO OBSERVATION</em></div>
-          <div class="wind-metric"><span>PLASMA TEMPERATURE</span><strong><b data-value="measurements.solar_wind_temperature.value">—</b> <small>K</small></strong><em data-time="measurements.solar_wind_temperature.observed_at">NO OBSERVATION</em></div>
-          <div class="wind-metric"><span>IMF Bz · GSM</span><strong><b data-value="measurements.imf_bz.value">—</b> <small>nT</small></strong><em data-time="measurements.imf_bz.observed_at">NO OBSERVATION</em></div>
-        </div>
-        <div class="solar-stage" id="solar-stage">
-          <div id="space-view" class="space-view"><canvas id="solar-system-canvas" aria-label="Interactive three-dimensional solar system"></canvas><div class="stage-caption"><span class="live-marker"></span><span>HELIOCENTRIC VIEW</span><small>EDUCATIONAL MODEL · DISTANCES AND PLANET SIZES COMPRESSED</small></div><div class="scene-controls"><button type="button" id="reset-camera" title="Reset camera">Reset view</button><button type="button" id="toggle-animation" aria-pressed="false">Pause</button><button type="button" id="stage-fullscreen" title="Expand solar view" aria-label="Expand solar view">⛶</button></div><div id="planet-tooltip" class="planet-tooltip" role="status" hidden></div><div class="focus-card" id="planet-card" hidden><button type="button" id="return-system" aria-label="Return to full solar system">×</button><span class="panel-kicker" id="planet-type">PLANET</span><h3 id="planet-name">Earth</h3><dl><div><dt>Mean radius</dt><dd id="planet-radius">—</dd></div><div><dt>Distance from Sun</dt><dd id="planet-distance">—</dd></div><div><dt>Orbital period</dt><dd id="planet-orbit">—</dd></div><div><dt>Rotation period</dt><dd id="planet-rotation">—</dd></div></dl><p id="planet-description"></p></div><div class="engine-badge" id="engine-status"><i></i><span>3D ENGINE STARTING</span></div></div>
-          <div id="webgl-fallback" class="webgl-fallback" hidden><strong>3D view unavailable</strong><span>Your browser or graphics settings could not start WebGL. The live monitoring panels remain available.</span></div>
-          <div id="observation-view" class="observation-view" hidden><div class="observation-heading"><div><span class="panel-kicker">NASA SOLAR DYNAMICS OBSERVATORY</span><strong>AIA 171 Å · Latest official observation</strong></div><div class="observation-actions"><span id="observation-time">Checking source…</span><button id="refresh-observation" type="button">Refresh image</button><button id="observation-fullscreen" type="button" aria-label="View solar image fullscreen">⛶</button></div></div><div class="observation-frame"><img id="observation-image" alt="Latest NASA Solar Dynamics Observatory image in the 171 angstrom channel" hidden><div class="image-loading" id="observation-loading">Connecting to NASA SDO…</div></div><p class="image-credit">Source: NASA/SDO · AIA 171 Å · This image is an official observation, distinct from the 3D educational simulation.</p></div>
-          <div class="stage-footer"><span>TEXTURES: SOLAR SYSTEM SCOPE · CC BY 4.0</span><span>VISUALIZATION IS NOT A LIVE EPHEMERIS</span></div>
-        </div>
-        <div class="center-legend"><span><i class="legend-dot dot-solar"></i> SUN · NASA-BASED MAP TEXTURE</span><span><i class="legend-dot dot-planet"></i> PLANETARY ORBITS</span><span class="legend-note">Drag to rotate · scroll to zoom · select a planet for details</span></div>
-      </section>
+<section class="status-summary-bar" aria-label="Overall space weather status">
+  <div class="status-summary-left">
+    <span class="status-tag" id="overall-status-tag">CHECKING</span>
+    <strong id="overall-condition" style="font-size: 16px; color: var(--text);">Checking current conditions…</strong>
+    <span id="overall-scale" style="font-size: 13px; color: var(--text-secondary);">NOAA G-Scale &amp; GOES X-Ray</span>
+  </div>
+  <div class="status-summary-right">
+    <span id="overall-sources">NOAA · NASA</span>
+  </div>
+</section>
 
-      <aside class="side-column right-column" aria-label="Geomagnetic measurements and source status">
-        <section class="panel kp-panel"><div class="panel-heading"><div><span class="panel-kicker">GEOMAGNETIC ACTIVITY · 3-HOUR</span><h2>Planetary K-index</h2></div><span class="status-tag" data-status-for="kp">LOADING</span></div><div class="kp-display"><div class="kp-gauge" id="kp-gauge"><div class="kp-gauge-inner"><strong data-value="measurements.kp.value">—</strong><small>Kp</small></div></div><div class="kp-copy"><span>LAST PUBLISHED INDEX</span><strong data-time="measurements.kp.observed_at">—</strong><small>NOAA planetary K-index</small></div></div><div class="mini-chart-wrap"><canvas id="kp-chart" aria-label="NOAA three-hour Kp index history"></canvas><p class="chart-message" id="kp-chart-message">Waiting for NOAA index</p></div><div class="source-foot"><span>Not an instantaneous measurement</span><span data-source="measurements.kp.source">NOAA SWPC</span></div></section>
-        <section class="panel compact-panel bz-panel"><div class="panel-heading"><div><span class="panel-kicker">INTERPLANETARY MAGNETIC FIELD</span><h2>IMF Bz</h2></div><span class="status-tag" data-status-for="imf_bz">LOADING</span></div><div class="bz-value"><strong data-value="measurements.imf_bz.value">—</strong><span>nT</span><span class="bz-direction" id="bz-direction">GSM · —</span></div><div class="bz-zero"><span>+ NORTH</span><i id="bz-indicator"></i><span>− SOUTH</span></div><div class="source-foot"><span data-source="measurements.imf_bz.source">NOAA RTSW</span><span data-time="measurements.imf_bz.observed_at">—</span></div></section>
-        <section class="panel compact-panel"><div class="panel-heading"><div><span class="panel-kicker">GEOMAGNETIC INDICES</span><h2>Magnetometer / Dst</h2></div><span class="status-tag" data-status-for="dst">LOADING</span></div><div class="index-row"><span>WDC Kyoto Dst</span><strong><span class="value-text" data-value="measurements.dst.value">—</span> <small>nT</small></strong></div><div class="mini-chart-wrap small-chart"><canvas id="dst-chart" aria-label="WDC Kyoto Dst historical series"></canvas></div><p class="panel-note">Dst and GOES magnetometer readings are distinct data products.</p><div class="source-foot"><span data-source="measurements.dst.source">WDC Kyoto</span><span data-time="measurements.dst.observed_at">—</span></div></section>
-        <section class="panel data-status"><div class="panel-heading"><div><span class="panel-kicker">SYSTEM HEALTH</span><h2>Data connections</h2></div><span class="status-tag" id="source-summary">CHECKING</span></div><div class="connection-row"><span><i class="connection-icon backend-icon">⌂</i>FLASK BACKEND</span><b data-source-status="backend">CHECKING</b></div><div class="connection-row"><span><i class="connection-icon nasa">N</i>NASA DONKI</span><b data-source-status="nasa">CHECKING</b></div><div class="connection-row"><span><i class="connection-icon noaa">N</i>NOAA SWPC</span><b data-source-status="noaa">CHECKING</b></div><div class="connection-row"><span><i class="connection-icon db">▤</i>LOCAL DATABASE</span><b data-source-status="database">CHECKING</b></div><div class="connection-row"><span><i class="connection-icon render">◉</i>3D RENDERER</span><b data-source-status="renderer">CHECKING</b></div><div class="source-foot"><span>Retrieved</span><span id="last-refresh">—</span></div></section>
-      </aside>
+<!-- Spacious 3x2 Scientific Overview Cards -->
+<section class="kpi-strip" aria-label="Primary space weather measurements">
+  <article class="kpi-card is-blue">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </span>
+        <span class="kpi-label">Planetary Kp</span>
+      </div>
+      <span class="status-tag" data-status-for="kp">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.kp.value">—</strong>
+      <span class="kpi-unit">Kp (3h)</span>
+    </div>
+    <div class="kpi-spark"><canvas id="kp-spark-chart" aria-hidden="true"></canvas></div>
+    <div class="kpi-sub">
+      <span data-source="measurements.kp.source">NOAA SWPC</span>
+      <span data-time="measurements.kp.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-solar">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </span>
+        <span class="kpi-label">Solar X-Ray Flux</span>
+      </div>
+      <span class="status-tag" data-status-for="xray">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.xray_class">—</strong>
+      <span class="kpi-unit"><span data-value="measurements.xray.value">—</span> W/m²</span>
+    </div>
+    <div class="kpi-spark"><canvas id="xray-spark-chart" aria-hidden="true"></canvas></div>
+    <div class="kpi-sub">
+      <span data-source="measurements.xray.source">NOAA GOES</span>
+      <span data-time="measurements.xray.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-solar">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+        </span>
+        <span class="kpi-label">Solar Wind Speed</span>
+      </div>
+      <span class="status-tag" data-status-for="solar_wind_speed">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.solar_wind_speed.value">—</strong>
+      <span class="kpi-unit">km/s</span>
+    </div>
+    <div class="kpi-spark"><canvas id="wind-spark-chart" aria-hidden="true"></canvas></div>
+    <div class="kpi-sub">
+      <span data-source="measurements.solar_wind_speed.source">NOAA RTSW</span>
+      <span data-time="measurements.solar_wind_speed.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-cyan">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 2a10 10 0 0 1 7.07 2.93M19.07 19.07A10 10 0 0 1 12 22M4.93 19.07A10 10 0 0 1 2 12"/></svg>
+        </span>
+        <span class="kpi-label">Proton Density</span>
+      </div>
+      <span class="status-tag" data-status-for="solar_wind_density">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.solar_wind_density.value">—</strong>
+      <span class="kpi-unit">cm⁻³</span>
+    </div>
+    <div class="kpi-spark"><canvas id="density-spark-chart" aria-hidden="true"></canvas></div>
+    <div class="kpi-sub">
+      <span data-source="measurements.solar_wind_density.source">NOAA RTSW</span>
+      <span data-time="measurements.solar_wind_density.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-violet">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </span>
+        <span class="kpi-label">IMF Bz (GSM)</span>
+      </div>
+      <span class="status-tag" data-status-for="imf_bz">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.imf_bz.value">—</strong>
+      <span class="kpi-unit">nT</span>
+    </div>
+    <div class="kpi-spark"><canvas id="bz-spark-chart" aria-hidden="true"></canvas></div>
+    <div class="kpi-sub">
+      <span id="bz-direction">GSM · —</span>
+      <span data-time="measurements.imf_bz.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-blue">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span class="kpi-label">Geomagnetic Dst</span>
+      </div>
+      <span class="status-tag" data-status-for="dst">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.dst.value">—</strong>
+      <span class="kpi-unit">nT</span>
+    </div>
+    <div class="kpi-spark"><canvas id="dst-spark-chart" aria-hidden="true"></canvas></div>
+    <div class="kpi-sub">
+      <span id="geomag-condition">Kyoto WDC Dst</span>
+      <span data-time="measurements.dst.observed_at">—</span>
+    </div>
+  </article>
+</section>
+
+<!-- Main 3D Visualization + Live Telemetry Rail -->
+<section class="overview-grid" aria-label="Solar visualization and telemetry">
+  <div class="stage-panel">
+    <div class="stage-toolbar">
+      <div class="segmented" role="group" aria-label="Visualization mode">
+        <button class="view-tab is-selected" type="button" data-view="space" aria-pressed="true">3D Solar System</button>
+        <button class="view-tab" type="button" data-view="observation" aria-pressed="false">SDO Observation (171 Å)</button>
+      </div>
+      <div class="simulation-note">
+        <i aria-hidden="true"></i>
+        <span>Educational 3D model · Orbits &amp; sizes compressed</span>
+      </div>
     </div>
 
-    <section class="lower-grid" aria-label="Aurora, alerts, and model output">
-      <article class="panel lower-panel aurora-panel" id="earth-impact"><div class="panel-heading"><div><span class="panel-kicker">NOAA / OVATION PRIME</span><h2>Aurora forecast</h2></div><span class="status-tag" data-status-for="aurora">LOADING</span></div><div class="aurora-map"><canvas id="aurora-canvas" aria-label="Aurora probability points from the NOAA OVATION forecast"></canvas><p class="aurora-overlay" id="aurora-message">Loading official forecast…</p></div><div class="source-foot"><span>Forecast valid</span><span data-time="aurora.forecast_time">—</span></div></article>
-      <article class="panel lower-panel events-panel" id="events"><div class="panel-heading"><div><span class="panel-kicker">NASA DONKI · NOAA SWPC</span><h2>Space weather alerts & events</h2></div><span class="status-tag" id="event-count">LOADING</span></div><div class="event-filters" role="group" aria-label="Filter events"><button class="filter-chip is-active" data-filter="all" aria-pressed="true" type="button">All</button><button class="filter-chip" data-filter="FLR" aria-pressed="false" type="button">Flares</button><button class="filter-chip" data-filter="CME" aria-pressed="false" type="button">CMEs</button><button class="filter-chip" data-filter="GST" aria-pressed="false" type="button">Geomagnetic</button><button class="filter-chip" data-filter="NOAA alert" aria-pressed="false" type="button">NOAA alerts</button></div><div class="event-table-wrap"><table class="event-table"><thead><tr><th>UTC TIME</th><th>EVENT</th><th>DETAIL / SEVERITY</th><th>SOURCE</th></tr></thead><tbody id="event-rows"><tr><td colspan="4"><div class="table-empty"><strong>Loading official event data…</strong></div></td></tr></tbody></table></div><div class="source-foot"><span>NASA event catalog and NOAA warnings</span><span id="events-updated">—</span></div></article>
-      <article class="panel lower-panel prediction-panel" id="predictions"><div class="panel-heading"><div><span class="panel-kicker">EXPERIMENTAL MODEL</span><h2>3-hour Kp outlook</h2></div><span class="status-tag tag-purple" id="dashboard-model-status">CHECKING</span></div><div class="prediction-placeholder" id="dashboard-prediction"><div class="prediction-orbit"><span></span><i></i></div><strong id="dashboard-prediction-value">Checking trained model…</strong><span id="dashboard-prediction-message">A validated model is required before showing a Kp estimate.</span></div><div class="prediction-meta"><span>MODEL <b id="dashboard-model-state">CHECKING</b></span><span>HOLDOUT MAE <b id="dashboard-model-mae">—</b></span></div></article>
+    <div class="solar-stage" id="solar-stage">
+      <div id="space-view" class="space-view">
+        <canvas id="solar-system-canvas" aria-label="Interactive three-dimensional solar system"></canvas>
+
+        <div class="stage-overlay-top">
+          <div class="stage-caption">
+            <div class="stage-caption-title"><i aria-hidden="true"></i><span>Heliocentric View</span></div>
+            <small>Drag to rotate · Scroll to zoom · Click a body for details</small>
+          </div>
+
+          <div class="scene-controls">
+            <button type="button" id="zoom-in" title="Zoom in">+</button>
+            <button type="button" id="zoom-out" title="Zoom out">−</button>
+            <button type="button" id="reset-camera" title="Reset camera view">Reset view</button>
+            <button type="button" id="toggle-animation" aria-pressed="false">Pause</button>
+            <button type="button" id="stage-fullscreen" title="Fullscreen solar view" aria-label="Toggle stage fullscreen">Fullscreen</button>
+          </div>
+        </div>
+
+        <div id="planet-tooltip" class="planet-tooltip" role="status" hidden></div>
+
+        <div class="stage-overlay-bottom">
+          <div class="focus-card" id="planet-card" hidden>
+            <button type="button" class="focus-card-close" id="return-system" aria-label="Close body details">×</button>
+            <span class="panel-kicker" id="planet-type">Planet</span>
+            <h3 id="planet-name">Earth</h3>
+            <dl>
+              <div><dt>Mean radius</dt><dd id="planet-radius">—</dd></div>
+              <div><dt>Distance from Sun</dt><dd id="planet-distance">—</dd></div>
+              <div><dt>Orbital period</dt><dd id="planet-orbit">—</dd></div>
+              <div><dt>Rotation period</dt><dd id="planet-rotation">—</dd></div>
+            </dl>
+            <p id="planet-description"></p>
+          </div>
+
+          <div class="engine-badge" id="engine-status"><i aria-hidden="true"></i><span>Starting 3D engine</span></div>
+        </div>
+      </div>
+
+      <div id="webgl-fallback" class="webgl-fallback" hidden>
+        <strong>3D view unavailable</strong>
+        <span>WebGL could not be initialized in this browser environment. All scientific telemetry panels remain active.</span>
+      </div>
+
+      <div id="observation-view" class="observation-view" hidden>
+        <div class="observation-heading">
+          <div>
+            <span class="panel-kicker">NASA Solar Dynamics Observatory</span>
+            <strong>AIA 171 Å · Official EUV corona observation</strong>
+          </div>
+          <div class="observation-actions">
+            <span id="observation-time">Checking source…</span>
+            <button id="refresh-observation" type="button">Refresh image</button>
+            <button id="observation-fullscreen" type="button" aria-label="View solar image fullscreen">Fullscreen</button>
+          </div>
+        </div>
+        <div class="observation-frame">
+          <img id="observation-image" alt="Latest NASA Solar Dynamics Observatory image in the 171 angstrom channel" hidden>
+          <div class="image-loading" id="observation-loading">Connecting to NASA SDO…</div>
+        </div>
+        <p class="image-credit">Source: NASA/SDO · AIA 171 Å · Official solar imagery, distinct from the 3D simulation.</p>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <span>Textures: Solar System Scope (CC BY 4.0) · Not a live ephemeris</span>
+      <a class="action-link" href="{{ url_for('dashboard.section_page', section='solar-system') }}">
+        <span>Open Solar System Explorer</span>
+        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="telemetry-rail">
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">NOAA RTSW · L1 Wind Stream</span>
+          <h2>
+            <svg class="title-icon is-solar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+            Solar Wind &amp; Plasma
+          </h2>
+        </div>
+        <span class="status-tag" data-status-for="solar_wind_speed">LOADING</span>
+      </div>
+      <div class="panel-body">
+        <div class="chart-container compact">
+          <canvas id="wind-chart" aria-label="NOAA RTSW solar wind speed"></canvas>
+          <p class="chart-message" id="wind-chart-message">Waiting for NOAA solar wind observations</p>
+        </div>
+        <div class="metric-pair-grid" style="margin-top: 12px;">
+          <div class="mini-stat">
+            <span>Proton density</span>
+            <strong><b data-value="measurements.solar_wind_density.value">—</b> <small>cm⁻³</small></strong>
+          </div>
+          <div class="mini-stat">
+            <span>Plasma temperature</span>
+            <strong><b data-value="measurements.solar_wind_temperature.value">—</b> <small>K</small></strong>
+          </div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span data-source="measurements.solar_wind_speed.source">NOAA RTSW</span>
+        <a class="action-link" href="{{ url_for('dashboard.section_page', section='solar-wind') }}">
+          <span>Full Wind Analysis</span>
+          <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
+        </a>
+      </div>
     </section>
-    <footer class="page-footer"><span>SOLARIS · SPACE WEATHER INTELLIGENCE PLATFORM</span><span>Source timestamps are observation times. Cached values are clearly marked.</span></footer>
-  </main>
-</div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">NOAA SWPC · 3-Hour Intervals</span>
+          <h2>
+            <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            Planetary Kp History
+          </h2>
+        </div>
+        <span class="status-tag" data-status-for="kp">LOADING</span>
+      </div>
+      <div class="panel-body">
+        <div class="kp-overview">
+          <div class="kp-gauge" id="kp-gauge">
+            <div class="kp-gauge-inner">
+              <strong data-value="measurements.kp.value">—</strong>
+              <small>Kp</small>
+            </div>
+          </div>
+          <div class="kp-meta">
+            <strong id="kp-storm-level">Geomagnetic level —</strong>
+            <span>Published <b data-time="measurements.kp.observed_at">—</b></span>
+          </div>
+        </div>
+        <div class="chart-container compact">
+          <canvas id="kp-chart" aria-label="NOAA three-hour Kp index history"></canvas>
+          <p class="chart-message" id="kp-chart-message">Waiting for NOAA Kp history</p>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span data-source="measurements.kp.source">NOAA SWPC</span>
+        <a class="action-link" href="{{ url_for('dashboard.section_page', section='geomagnetic') }}">
+          <span>Geomagnetic details</span>
+          <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">NASA DONKI · Recent 7 Days</span>
+          <h2>
+            <svg class="title-icon is-solar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+            Latest CME &amp; Active Regions
+          </h2>
+        </div>
+        <span class="status-tag" data-source-status="nasa">CHECKING</span>
+      </div>
+      <div class="panel-body">
+        <div id="latest-cme-summary" class="list-stack">
+          <p class="empty-copy">Checking NASA DONKI CME catalog…</p>
+        </div>
+        <div id="regions-list" class="regions-list" style="margin-top: 10px;">
+          <p class="empty-copy">Loading active solar regions…</p>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span>DONKI CMEs &amp; NOAA Regions</span>
+        <a class="action-link" href="{{ url_for('dashboard.section_page', section='cme') }}">
+          <span>CME Monitor</span>
+          <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
+        </a>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- Lower Grid: Aurora, Active Alerts & Predictions -->
+<section class="overview-secondary-grid" aria-label="Aurora, alerts, and experimental forecast">
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <span class="panel-kicker">NOAA OVATION Prime</span>
+        <h2>Aurora Conditions</h2>
+      </div>
+      <span class="status-tag" data-status-for="aurora">LOADING</span>
+    </div>
+    <div class="panel-body">
+      <div class="aurora-map">
+        <canvas id="aurora-canvas" aria-label="Aurora probability map from NOAA OVATION Prime"></canvas>
+        <p class="aurora-overlay" id="aurora-message">Loading official forecast…</p>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <span>Forecast valid</span>
+      <span data-time="aurora.forecast_time">—</span>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <span class="panel-kicker">NOAA SWPC</span>
+        <h2>Active Alerts</h2>
+      </div>
+      <span class="status-tag" id="active-alerts-count">CHECKING</span>
+    </div>
+    <div class="panel-body">
+      <div id="active-alerts-list" class="list-stack">
+        <p class="empty-copy">Checking active NOAA space weather alerts…</p>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <span>Unexpired SWPC alerts only</span>
+      <a class="action-link" href="{{ url_for('dashboard.section_page', section='earth-impact') }}">
+        <span>Earth Impact</span>
+        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
+      </a>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <span class="panel-kicker">Experimental Research Model</span>
+        <h2>3-Hour Kp Outlook</h2>
+      </div>
+      <span class="status-tag tag-violet" id="dashboard-model-status">CHECKING</span>
+    </div>
+    <div class="panel-body">
+      <div class="mini-stat" style="margin-bottom: 10px;">
+        <span>Next 3-hour estimate</span>
+        <strong id="dashboard-prediction-value">Checking model…</strong>
+      </div>
+      <p id="dashboard-prediction-message" class="section-description" style="font-size: 13px; margin: 0 0 12px;">
+        A validated model is required before showing a Kp estimate.
+      </p>
+      <div class="metric-pair-grid">
+        <div class="mini-stat">
+          <span>Model state</span>
+          <strong id="dashboard-model-state" style="font-size: 14px;">CHECKING</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Holdout MAE</span>
+          <strong id="dashboard-model-mae" style="font-size: 14px;">—</strong>
+        </div>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <span>Experimental · Not official NOAA</span>
+      <a class="action-link" href="{{ url_for('dashboard.section_page', section='predictions') }}">
+        <span>Predictions</span>
+        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
+      </a>
+    </div>
+  </article>
+</section>
+
+<section class="panel" aria-label="Recent space weather events">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NASA DONKI · NOAA SWPC</span>
+      <h2>Recent Space Weather Events</h2>
+    </div>
+    <span class="status-tag" id="event-count">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="event-filters" role="group" aria-label="Filter events">
+      <button class="filter-chip is-active" data-filter="all" aria-pressed="true" type="button">All</button>
+      <button class="filter-chip" data-filter="FLR" aria-pressed="false" type="button">Flares</button>
+      <button class="filter-chip" data-filter="CME" aria-pressed="false" type="button">CMEs</button>
+      <button class="filter-chip" data-filter="GST" aria-pressed="false" type="button">Geomagnetic</button>
+      <button class="filter-chip" data-filter="SEP" aria-pressed="false" type="button">SEP</button>
+      <button class="filter-chip" data-filter="NOAA alert" aria-pressed="false" type="button">NOAA alerts</button>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>UTC Time</th><th>Event</th><th>Detail / Severity</th><th>Source</th></tr>
+        </thead>
+        <tbody id="event-rows">
+          <tr><td colspan="4"><div class="table-empty"><strong>Loading official event records…</strong></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span>Click an event title to inspect source details</span>
+    <span id="events-updated">—</span>
+  </div>
+</section>
 {% endblock %}

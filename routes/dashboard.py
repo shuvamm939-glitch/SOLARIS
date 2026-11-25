@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta, timezone
 import logging
 
-from flask import Blueprint, current_app, jsonify, render_template, request
+from flask import Blueprint, Response, current_app, jsonify, render_template, request
 import requests
 from sqlalchemy import select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -17,12 +17,16 @@ logger = logging.getLogger(__name__)
 dashboard_bp = Blueprint("dashboard", __name__)
 
 SECTIONS = {
-    "events": ("Space Weather Events", "NASA DONKI event records and official NOAA alerts."),
-    "analytics": ("Solar Analytics", "GOES, solar-wind and geomagnetic observations with their source times."),
+    "solar-system": ("3D Solar System", "Interactive heliocentric visualization and planetary reference."),
+    "solar-activity": ("Solar Activity", "GOES X-ray flux, solar flare records, active regions, and NASA SDO imagery."),
+    "solar-wind": ("Solar Wind & IMF", "Real-time NOAA DSCOVR/ACE solar wind speed, density, temperature, and IMF Bz."),
+    "geomagnetic": ("Geomagnetic Conditions", "Planetary Kp index, Kyoto Dst index, and magnetospheric disturbance status."),
+    "events": ("Space Weather Events", "NASA DONKI event records and official NOAA SWPC alerts."),
+    "cme": ("CME Monitor", "NASA DONKI coronal mass ejection records, kinematics, and Earth-impact analyses."),
+    "earth-impact": ("Earth Impact", "Geomagnetic storm impact, aurora oval forecast, and active SWPC advisories."),
+    "analytics": ("Solar Analytics", "GOES, solar-wind and geomagnetic observations with selectable time windows."),
     "predictions": ("Experimental Predictions", "Prediction output is shown only after a model has been trained and evaluated."),
-    "cme": ("CME Monitor", "NASA DONKI coronal mass ejection records and available analyses."),
-    "earth-impact": ("Earth Impact", "Geomagnetic indices and NOAA OVATION aurora forecast."),
-    "settings": ("Connections & Settings", "Live health and latest retrieval status for each upstream source."),
+    "settings": ("Connections & Settings", "Live health, refresh cadence, and latest retrieval status for each upstream source."),
 }
 
 
@@ -96,7 +100,11 @@ def dashboard_data():
 @dashboard_bp.get("/api/xray")
 def xray():
     data = make_dashboard(current_app.config.get("NASA_API_KEY", "DEMO_KEY"))
-    return jsonify({"measurement": data["measurements"]["xray"], "flare_class": data["measurements"]["xray_class"]})
+    return jsonify({
+        "measurement": data["measurements"]["xray"],
+        "short_channel": data["measurements"].get("xray_short"),
+        "flare_class": data["measurements"]["xray_class"],
+    })
 
 
 @dashboard_bp.get("/api/proton")
@@ -180,7 +188,15 @@ def predictions():
     message = "Experimental Kp estimate; verify against official space-weather forecasts."
     if measurement.get("status") == "DELAYED":
         message += " Input Kp data are delayed, but are within the model's six-hour limit."
-    return jsonify({"status": measurement.get("status", "CONNECTED"), "model_status": "ACTIVATED", "prediction": prediction, "message": message, "model": model})
+    comparison = kp_model.backtest_recent_series(measurement.get("series", []), model)
+    return jsonify({
+        "status": measurement.get("status", "CONNECTED"),
+        "model_status": "ACTIVATED",
+        "prediction": prediction,
+        "comparison": comparison,
+        "message": message,
+        "model": model,
+    })
 
 
 @dashboard_bp.post("/api/predictions/train")
@@ -196,15 +212,23 @@ def predictions_training_status():
 
 @dashboard_bp.get("/api/history/<product>")
 def history(product: str):
-    allowed = {"xray", "proton_10", "proton_100", "electron_08", "electron_2", "solar_wind_speed", "solar_wind_density", "solar_wind_temperature", "imf_bz", "kp", "dst"}
+    allowed = {"xray", "xray_short", "proton_10", "proton_100", "electron_08", "electron_2", "solar_wind_speed", "solar_wind_density", "solar_wind_temperature", "imf_bz", "kp", "dst"}
     if product not in allowed:
         return jsonify(error="Unknown observation product"), 404
-    cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=7)
+    hours_param = request.args.get("hours", type=int)
+    days_param = request.args.get("days", type=int)
+    if hours_param is not None:
+        hours = max(1, min(720, hours_param))
+    elif days_param is not None:
+        hours = max(1, min(30, days_param)) * 24
+    else:
+        hours = 168
+    cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=hours)
     rows = db.session.scalars(
-        select(Observation).where(Observation.product == product, Observation.observed_at >= cutoff).order_by(Observation.observed_at.desc()).limit(500)
+        select(Observation).where(Observation.product == product, Observation.observed_at >= cutoff).order_by(Observation.observed_at.desc()).limit(1000)
     ).all()
     points = [{"time": noaa_api.iso(row.observed_at.replace(tzinfo=timezone.utc)), "value": row.value, "unit": row.unit, "source": row.source} for row in reversed(rows)]
-    return jsonify({"product": product, "items": points, "status": "CONNECTED" if points else "UNAVAILABLE"})
+    return jsonify({"product": product, "hours": hours, "items": points, "status": "CONNECTED" if points else "UNAVAILABLE"})
 
 
 @dashboard_bp.get("/api/solar-observation")
@@ -218,10 +242,29 @@ def solar_observation():
         if modified:
             from email.utils import parsedate_to_datetime
             observed = noaa_api.iso(parsedate_to_datetime(modified).astimezone(timezone.utc))
-        return jsonify({"image_url": image_url, "source": "NASA Solar Dynamics Observatory · AIA 171 Å", "observation_time": observed, "status": "CONNECTED"})
+        return jsonify({
+            "image_url": "/api/solar-observation/image",
+            "upstream_url": image_url,
+            "source": "NASA Solar Dynamics Observatory · AIA 171 Å",
+            "observation_time": observed,
+            "status": "CONNECTED",
+        })
     except Exception as exc:
         logger.warning("NASA SDO image availability check failed: %s", exc)
-        return jsonify({"image_url": None, "source": "NASA SDO · AIA 171 Å", "observation_time": None, "status": "ERROR", "error": str(exc)})
+        return jsonify({"image_url": None, "upstream_url": image_url, "source": "NASA SDO · AIA 171 Å", "observation_time": None, "status": "ERROR", "error": str(exc)})
+
+
+@dashboard_bp.get("/api/solar-observation/image")
+def solar_observation_image():
+    image_url = "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0171.jpg"
+    try:
+        upstream = requests.get(image_url, timeout=(5, 15), headers={"User-Agent": "SOLARIS-space-weather/1.0"})
+        upstream.raise_for_status()
+        content_type = upstream.headers.get("Content-Type", "image/jpeg")
+        return Response(upstream.content, status=200, content_type=content_type, headers={"Cache-Control": "public, max-age=120"})
+    except Exception as exc:
+        logger.warning("NASA SDO image proxy fetch failed: %s", exc)
+        return jsonify({"error": str(exc)}), 502
 
 
 @dashboard_bp.get("/<section>")

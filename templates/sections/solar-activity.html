@@ -1,0 +1,181 @@
+<section class="grid-4" aria-label="Solar activity metrics">
+  <article class="kpi-card is-solar">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </span>
+        <span class="kpi-label">X-Ray Flare Class</span>
+      </div>
+      <span class="status-tag" data-status-for="xray">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.xray_class">—</strong>
+      <span class="kpi-unit"><span data-value="measurements.xray.value">—</span> W/m²</span>
+    </div>
+    <div class="kpi-sub">
+      <span>GOES 0.1–0.8 nm</span>
+      <span data-time="measurements.xray.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-blue">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+        <span class="kpi-label">Proton Flux ≥10 MeV</span>
+      </div>
+      <span class="status-tag" data-status-for="proton_10">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.proton_10.value">—</strong>
+      <span class="kpi-unit">pfu</span>
+    </div>
+    <div class="kpi-sub">
+      <span>≥100 MeV: <b data-value="measurements.proton_100.value">—</b> pfu</span>
+      <span data-time="measurements.proton_10.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-violet">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 2a10 10 0 0 1 7.07 2.93M19.07 19.07A10 10 0 0 1 12 22"/></svg>
+        </span>
+        <span class="kpi-label">Electron Flux ≥2 MeV</span>
+      </div>
+      <span class="status-tag" data-status-for="electron_2">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" data-value="measurements.electron_2.value">—</strong>
+      <span class="kpi-unit">e⁻/cm²·s·sr</span>
+    </div>
+    <div class="kpi-sub">
+      <span>≥0.8 MeV: <b data-value="measurements.electron_08.value">—</b></span>
+      <span data-time="measurements.electron_2.observed_at">—</span>
+    </div>
+  </article>
+
+  <article class="kpi-card is-solar">
+    <div class="kpi-head">
+      <div class="kpi-title-wrap">
+        <span class="kpi-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="15" cy="10" r="2"/></svg>
+        </span>
+        <span class="kpi-label">Active Solar Regions</span>
+      </div>
+      <span class="status-tag" data-status-for="regions">LOADING</span>
+    </div>
+    <div class="kpi-main">
+      <strong class="kpi-value" id="active-region-count">—</strong>
+      <span class="kpi-unit">regions</span>
+    </div>
+    <div class="kpi-sub">
+      <span>NOAA SWPC sunspot groups</span>
+      <span data-time="regions.observed_at">—</span>
+    </div>
+  </article>
+</section>
+
+<!-- Large Full-Width Solar X-ray Analysis Chart -->
+<article class="panel" aria-label="GOES Solar X-ray analysis">
+  <div class="panel-header">
+    <div>
+      <span class="panel-kicker">NOAA GOES XRS · Dual-Channel Logarithmic Analysis</span>
+      <h2>Solar X-Ray Flux · 0.1–0.8 nm &amp; 0.05–0.4 nm (6 Hours)</h2>
+    </div>
+    <span class="status-tag" data-status-for="xray">LOADING</span>
+  </div>
+  <div class="panel-body">
+    <div class="chart-toolbar">
+      <div class="chart-zoom-group" data-zoom-controls="xray-chart">
+        <button type="button" class="chart-zoom-btn" data-zoom-action="in">Zoom +</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="out">Zoom −</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="left">← Pan</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="right">Pan →</button>
+        <button type="button" class="chart-zoom-btn" data-zoom-action="reset">Reset</button>
+      </div>
+      <span class="chart-hint">Click legend items to toggle GOES channels</span>
+    </div>
+    <div class="chart-container science-lg">
+      <canvas id="xray-chart" aria-label="GOES X-ray flux logarithmic chart"></canvas>
+      <p class="chart-message" id="xray-chart-message">Waiting for NOAA GOES X-ray observations…</p>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <span data-source="measurements.xray.source">NOAA GOES XRS</span>
+    <span data-time="measurements.xray.observed_at">—</span>
+  </div>
+</article>
+
+<section class="grid-impact">
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <span class="panel-kicker">NASA CCMC DONKI · Recent 7 Days</span>
+        <h2>Solar Flare Records</h2>
+      </div>
+      <span class="status-tag" id="flare-count">CHECKING</span>
+    </div>
+    <div class="panel-body">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Peak / Start UTC</th><th>Class</th><th>Location / AR</th><th>Detail</th></tr>
+          </thead>
+          <tbody id="flare-rows">
+            <tr><td colspan="4"><div class="table-empty"><strong>Loading NASA DONKI flare catalog…</strong></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <span>Click any flare row to inspect source notes</span>
+      <span>Source: NASA DONKI FLR</span>
+    </div>
+  </article>
+
+  <div class="list-stack" style="gap: 16px;">
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">NASA Solar Dynamics Observatory</span>
+          <h2>Official SDO Imagery · AIA 171 Å</h2>
+        </div>
+        <button class="btn btn-sm" id="refresh-observation" type="button">Refresh image</button>
+      </div>
+      <div class="panel-body">
+        <div class="sdo-panel-frame" id="sdo-auto-load">
+          <img id="observation-image" alt="Latest NASA Solar Dynamics Observatory AIA 171 angstrom solar image" hidden>
+          <div class="image-loading" id="observation-loading">Connecting to NASA SDO…</div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span>NASA/SDO · AIA 171 Å</span>
+        <span id="observation-time">Checking source…</span>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">NOAA SWPC</span>
+          <h2>Active Solar Regions</h2>
+        </div>
+        <span class="status-tag" data-status-for="regions">LOADING</span>
+      </div>
+      <div class="panel-body">
+        <div id="regions-list" class="regions-list">
+          <p class="empty-copy">Loading active region observations…</p>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span>NOAA solar regions product</span>
+        <span data-time="regions.observed_at">—</span>
+      </div>
+    </article>
+  </div>
+</section>

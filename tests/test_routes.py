@@ -78,12 +78,63 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(response.json["model_status"], "NOT TRAINED")
 
     def test_navigation_pages_exist(self):
-        for page in ("events", "analytics", "predictions", "cme", "earth-impact", "settings"):
+        pages = (
+            "solar-system",
+            "solar-activity",
+            "solar-wind",
+            "geomagnetic",
+            "events",
+            "cme",
+            "earth-impact",
+            "analytics",
+            "predictions",
+            "settings",
+        )
+        for page in pages:
             with self.subTest(page=page):
-                self.assertEqual(self.client.get(f"/{page}").status_code, 200)
+                response = self.client.get(f"/{page}")
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b"sidebar", response.data)
+
+    def test_overview_renders_11_sidebar_links(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        for path in (
+            b'href="/"',
+            b'href="/solar-system"',
+            b'href="/solar-activity"',
+            b'href="/solar-wind"',
+            b'href="/geomagnetic"',
+            b'href="/events"',
+            b'href="/cme"',
+            b'href="/earth-impact"',
+            b'href="/analytics"',
+            b'href="/predictions"',
+            b'href="/settings"',
+        ):
+            self.assertIn(path, response.data)
 
     def test_unknown_history_product_is_rejected(self):
         self.assertEqual(self.client.get("/api/history/not-a-product").status_code, 404)
+
+    @patch("routes.dashboard.make_dashboard", side_effect=lambda *_args, **_kwargs: sample_dashboard())
+    def test_all_api_telemetry_endpoints_return_200(self, _mock):
+        for endpoint in (
+            "/api/xray",
+            "/api/proton",
+            "/api/electron",
+            "/api/solar-wind",
+            "/api/kp-index",
+            "/api/imf",
+            "/api/geomagnetic",
+            "/api/solar-regions",
+            "/api/aurora",
+            "/api/alerts",
+            "/api/events",
+            "/api/cme",
+        ):
+            with self.subTest(endpoint=endpoint):
+                self.assertEqual(self.client.get(endpoint).status_code, 200)
 
 
 if __name__ == "__main__":
