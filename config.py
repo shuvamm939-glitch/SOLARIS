@@ -49,9 +49,12 @@ def _secret_key() -> str:
 def _database_uri() -> str:
     uri = os.environ.get("SOLARIS_DATABASE_URI", "")
     if uri:
-        # Vercel/Neon sometimes provides postgres:// — SQLAlchemy 2 needs postgresql://
+        # Vercel/Neon provides postgres:// or postgresql://
+        # SQLAlchemy 2 with modern psycopg (v3) uses postgresql+psycopg://
         if uri.startswith("postgres://"):
-            uri = "postgresql://" + uri[len("postgres://"):]
+            uri = "postgresql+psycopg://" + uri[len("postgres://"):]
+        elif uri.startswith("postgresql://") and not uri.startswith("postgresql+"):
+            uri = "postgresql+psycopg://" + uri[len("postgresql://"):]
         return uri
     if _IS_PRODUCTION:
         # On Vercel serverless without an external DB, fall back to an absolute /tmp path
