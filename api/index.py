@@ -18,6 +18,8 @@ if str(PROJECT_ROOT) not in sys.path:
 try:
     from app import app as flask_app
     app = flask_app
+    application = app
+    handler = app
     logger.info("SOLARIS Flask app loaded successfully for Vercel")
 except Exception as exc:
     tb = traceback.format_exc()
@@ -42,3 +44,5 @@ except Exception as exc:
         return Response(html, status=500, mimetype="text/html")
 
     app = fallback
+    application = fallback
+    handler = fallback
