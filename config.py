@@ -54,15 +54,15 @@ def _database_uri() -> str:
         try:
             import psycopg  # noqa: F401
             prefix = "postgresql+psycopg"
-        except ImportError:
+        except (ImportError, Exception):
             try:
                 import psycopg2  # noqa: F401
                 prefix = "postgresql+psycopg2"
-            except ImportError:
+            except (ImportError, Exception):
                 try:
                     import pg8000  # noqa: F401
                     prefix = "postgresql+pg8000"
-                except ImportError:
+                except (ImportError, Exception):
                     prefix = "postgresql"
 
         if uri.startswith("postgres://"):
