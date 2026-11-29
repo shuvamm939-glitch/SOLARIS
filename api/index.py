@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import sys
+import traceback
 from pathlib import Path
 
 logging.basicConfig(level=logging.INFO)
@@ -16,28 +17,28 @@ if str(PROJECT_ROOT) not in sys.path:
 
 try:
     from app import app as flask_app
-
-    class VercelPathFixMiddleware:
-        """Restores the original requested path when Vercel rewrites to /api/index.py."""
-
-        def __init__(self, wsgi_app):
-            self.wsgi_app = wsgi_app
-
-        def __call__(self, environ, start_response):
-            path_info = environ.get("PATH_INFO", "")
-            if path_info in ("/api/index.py", "/api/index", "/api/"):
-                # Use original matched path from Vercel edge header
-                original = (
-                    environ.get("HTTP_X_MATCHED_PATH")
-                    or environ.get("HTTP_X_FORWARDED_URI")
-                    or "/"
-                )
-                environ["PATH_INFO"] = original
-            return self.wsgi_app(environ, start_response)
-
-    flask_app.wsgi_app = VercelPathFixMiddleware(flask_app.wsgi_app)
     app = flask_app
     logger.info("SOLARIS Flask app loaded successfully for Vercel")
 except Exception as exc:
+    tb = traceback.format_exc()
     logger.exception("CRITICAL: Failed to import SOLARIS Flask app on Vercel: %s", exc)
-    raise
+
+    from flask import Flask, Response
+
+    fallback = Flask("solaris_fallback")
+
+    @fallback.route("/", defaults={"path": ""})
+    @fallback.route("/<path:path>")
+    def diagnostic_fallback(path):
+        html = f"""<!DOCTYPE html>
+<html>
+<head><title>SOLARIS Deployment Diagnostic</title></head>
+<body style="background:#111;color:#eee;font-family:monospace;padding:24px;">
+<h2 style="color:#ff6b6b;">SOLARIS Vercel Startup Diagnostic</h2>
+<p>An exception occurred while loading the application:</p>
+<pre style="background:#222;padding:16px;border-radius:8px;border:1px solid #444;color:#ff8787;overflow-x:auto;">{tb}</pre>
+</body>
+</html>"""
+        return Response(html, status=500, mimetype="text/html")
+
+    app = fallback

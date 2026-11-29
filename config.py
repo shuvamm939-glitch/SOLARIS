@@ -11,7 +11,24 @@ logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parent
 INSTANCE_DIR = (PROJECT_ROOT / "instance").resolve()
 
-_IS_PRODUCTION = bool(os.environ.get("VERCEL") or os.environ.get("PRODUCTION"))
+def _is_serverless_or_prod() -> bool:
+    if (
+        os.environ.get("VERCEL")
+        or os.environ.get("VERCEL_ENV")
+        or os.environ.get("PRODUCTION")
+        or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+    ):
+        return True
+    try:
+        test_file = PROJECT_ROOT / ".write_test"
+        test_file.touch()
+        test_file.unlink()
+        return False
+    except OSError:
+        return True
+
+
+_IS_PRODUCTION = _is_serverless_or_prod()
 
 _DEV_SECRET = "development-only-change-me"
 
