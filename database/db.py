@@ -42,7 +42,11 @@ class Database:
             # PostgreSQL (Neon or cloud Postgres)
             # Ensure SSL is requested for remote PostgreSQL if not already in URI
             if "sslmode" not in uri and "localhost" not in uri and "127.0.0.1" not in uri:
-                connect_args["sslmode"] = "require"
+                if "pg8000" in uri:
+                    import ssl
+                    connect_args["ssl_context"] = ssl.create_default_context()
+                else:
+                    connect_args["sslmode"] = "require"
 
             engine_kwargs.update({
                 "pool_size": 2,
@@ -52,10 +56,22 @@ class Database:
             })
 
         if self.engine is not None:
-            self.engine.dispose()
+            try:
+                self.engine.dispose()
+            except Exception:
+                pass
 
-        self.engine = create_engine(uri, connect_args=connect_args, **engine_kwargs)
-        self._session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
+        try:
+            self.engine = create_engine(uri, connect_args=connect_args, **engine_kwargs)
+            self._session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
+        except Exception as exc:
+            logger.exception("Failed to initialize database engine for %s: %s. Using temp SQLite fallback.", uri, exc)
+            import tempfile
+            from pathlib import Path
+            tmp_db = (Path(tempfile.gettempdir()).resolve() / "solaris_fallback.db").as_posix()
+            fallback_uri = f"sqlite:///{tmp_db}"
+            self.engine = create_engine(fallback_uri, connect_args={"check_same_thread": False}, pool_pre_ping=True)
+            self._session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
 
         @app.teardown_appcontext
         def remove_session(_error: BaseException | None = None) -> None:
