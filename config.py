@@ -1,14 +1,15 @@
 """Application configuration for SOLARIS."""
 
-import os
-import secrets
-from pathlib import Path
 import logging
+import os
+from pathlib import Path
+import secrets
+import tempfile
 
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-INSTANCE_DIR = PROJECT_ROOT / "instance"
+INSTANCE_DIR = (PROJECT_ROOT / "instance").resolve()
 
 _IS_PRODUCTION = bool(os.environ.get("VERCEL") or os.environ.get("PRODUCTION"))
 
@@ -36,8 +37,9 @@ def _database_uri() -> str:
             uri = "postgresql://" + uri[len("postgres://"):]
         return uri
     if _IS_PRODUCTION:
-        # On Vercel serverless without an external DB, fall back to /tmp to avoid read-only filesystem error
-        return "sqlite:////tmp/solaris.db"
+        # On Vercel serverless without an external DB, fall back to an absolute /tmp path
+        tmp_db = (Path(tempfile.gettempdir()).resolve() / "solaris.db").as_posix()
+        return f"sqlite:///{tmp_db}"
     # Default: local SQLite (safe for development)
     return f"sqlite:///{(INSTANCE_DIR / 'solaris.db').as_posix()}"
 
