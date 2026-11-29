@@ -139,12 +139,16 @@ def _require_admin_token() -> tuple[bool, str]:
 
 # ─── Routes ───────────────────────────────────────────────────────────────────
 
-@dashboard_bp.get("/")
+@dashboard_bp.route("/api/index")
+@dashboard_bp.route("/api/index.py")
+@dashboard_bp.route("/api")
+@dashboard_bp.route("/")
 def index():
     return render_template("index.html", active_page="dashboard")
 
 
 @dashboard_bp.get("/api/health")
+@dashboard_bp.get("/health")
 def health():
     database = _database_status()
     backend_status = "CONNECTED"

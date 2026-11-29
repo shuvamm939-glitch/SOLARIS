@@ -24,13 +24,18 @@ class VercelPathFixMiddleware:
 
     def __call__(self, environ, start_response):
         path_info = environ.get("PATH_INFO", "")
-        if path_info in ("/api/index.py", "/api/index", "/api/index.py/", "/app", "/app.py"):
-            original = (
-                environ.get("HTTP_X_MATCHED_PATH")
-                or environ.get("HTTP_X_FORWARDED_URI")
-                or "/"
-            )
-            environ["PATH_INFO"] = original
+        original = (
+            environ.get("HTTP_X_FORWARDED_URI")
+            or environ.get("HTTP_X_ORIGINAL_URI")
+            or environ.get("HTTP_X_ORIGINAL_URL")
+            or environ.get("RAW_URI")
+        )
+        if original:
+            original = original.split("?")[0]
+            if original and original not in ("/api/index.py", "/api/index", "/api"):
+                environ["PATH_INFO"] = original
+        elif path_info in ("/api/index.py", "/api/index", "/api"):
+            environ["PATH_INFO"] = "/"
         return self.wsgi_app(environ, start_response)
 
 
