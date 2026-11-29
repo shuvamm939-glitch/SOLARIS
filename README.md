@@ -251,3 +251,28 @@ Built with Python, JavaScript and a lot of curiosity about space.
 - Added comprehensive unit tests covering the new camera endpoints.
 
 These changes provide a seamless, Apple‑inspired visual experience while preserving all existing SOLARIS functionality.
+
+---
+
+## Production Deployment (Vercel & Neon PostgreSQL)
+
+### 1. Environment Variables in Vercel
+In **Vercel Dashboard → Project Settings → Environment Variables**, add the following:
+
+| Variable | Description | Example / How to generate |
+|---|---|---|
+| `SOLARIS_DATABASE_URI` | Neon PostgreSQL connection string | `postgresql://user:pass@ep-xyz-pooler...neon.tech/neondb?sslmode=require` |
+| `SOLARIS_SECRET_KEY` | Flask session cookie encryption | `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `SOLARIS_ADMIN_TOKEN` | Token to authorize `/api/predictions/train` | `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `NASA_API_KEY` | NASA API key (optional) | `DEMO_KEY` or personal key from https://api.nasa.gov/ |
+| `PRODUCTION` | Production environment flag | `1` |
+
+### 2. Dual Database Architecture
+- **Production (Vercel):** Connects to Neon PostgreSQL using `SOLARIS_DATABASE_URI` with serverless connection pooling (`psycopg` v3 & `pg8000`).
+- **Local Development:** Uses local SQLite (`instance/solaris.db`) automatically without requiring a PostgreSQL server.
+
+### 3. Verification Endpoints
+1. **Dashboard:** `https://your-domain.vercel.app/`
+2. **Health Check:** `https://your-domain.vercel.app/api/health`
+3. **ISS Tracker:** `https://your-domain.vercel.app/iss-tracker`
+4. **Static Assets:** `https://your-domain.vercel.app/static/css/dashboard.css`
