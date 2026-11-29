@@ -1,12 +1,13 @@
 """Dashboard, live data, and section routes."""
 
 from datetime import datetime, timedelta, timezone
+import hmac
 import logging
 
 from flask import Blueprint, Response, current_app, jsonify, render_template, request
 import requests
 from sqlalchemy import select, text
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from backend import kp_model, noaa_api
 from backend.solar_data import make_dashboard
@@ -31,17 +32,20 @@ SECTIONS = {
 }
 
 
+# ─── Database helpers ─────────────────────────────────────────────────────────
+
 def _database_status() -> dict:
     try:
         db.session.execute(text("SELECT 1"))
         return {"status": "CONNECTED", "last_successful_at": noaa_api.iso(noaa_api.utc_now()), "error": None}
-    except Exception as exc:  # report DB health without masking useful NOAA/NASA responses
+    except Exception as exc:
         logger.exception("SOLARIS database health check failed")
         db.session.rollback()
         return {"status": "ERROR", "last_successful_at": None, "error": str(exc)}
 
 
 def _persist_observations(payload: dict) -> None:
+    """Write new NOAA observations to the database using a dialect-aware upsert."""
     measurements = payload.get("measurements", {})
     now = noaa_api.utc_now().replace(tzinfo=None)
     rows = []
@@ -63,15 +67,76 @@ def _persist_observations(payload: dict) -> None:
     if not rows:
         return
     try:
-        statement = sqlite_insert(Observation).values(rows).on_conflict_do_nothing(
-            index_elements=["product", "source", "observed_at"]
-        )
-        db.session.execute(statement)
+        uri = current_app.config.get("SQLALCHEMY_DATABASE_URI", "")
+        if uri.startswith("postgresql"):
+            # PostgreSQL — native ON CONFLICT DO NOTHING
+            stmt = (
+                pg_insert(Observation)
+                .values(rows)
+                .on_conflict_do_nothing(
+                    index_elements=["product", "source", "observed_at"]
+                )
+            )
+            db.session.execute(stmt)
+        else:
+            # SQLite (and other dialects) — INSERT OR IGNORE via raw SQL
+            # We iterate rows individually to stay dialect-agnostic.
+            for row in rows:
+                existing = db.session.execute(
+                    select(Observation.id).where(
+                        Observation.product == row["product"],
+                        Observation.source == row["source"],
+                        Observation.observed_at == row["observed_at"],
+                    )
+                ).first()
+                if existing is None:
+                    db.session.execute(
+                        Observation.__table__.insert().values(**row)
+                    )
         db.session.commit()
     except Exception:
         db.session.rollback()
         logger.exception("Failed to persist a NOAA observation batch")
 
+
+# ─── Admin token check ────────────────────────────────────────────────────────
+
+def _require_admin_token() -> tuple[bool, str]:
+    """
+    Return (ok, error_message).
+
+    Local development (request from 127.0.0.1 / ::1 and not in production):
+      - Training is always allowed so the UI button works out of the box.
+
+    Production (PRODUCTION or VERCEL env var set):
+      - Requires X-Admin-Token or Authorization: Bearer <token> header.
+    """
+    is_production = current_app.config.get("SESSION_COOKIE_SECURE", False)
+
+    # Allow training from localhost in development without a token.
+    remote = request.remote_addr or ""
+    if not is_production and remote in ("127.0.0.1", "::1", "localhost"):
+        return True, ""
+
+    expected = current_app.config.get("SOLARIS_ADMIN_TOKEN", "")
+    if not expected:
+        return False, "Model training is disabled. Set SOLARIS_ADMIN_TOKEN to enable it."
+
+    provided = (
+        request.headers.get("X-Admin-Token", "")
+        or (request.headers.get("Authorization", "").removeprefix("Bearer ").strip())
+    )
+    if not provided:
+        return False, "Authorization required. Provide X-Admin-Token header."
+
+    # Constant-time comparison to avoid timing attacks.
+    if not hmac.compare_digest(provided, expected):
+        return False, "Invalid admin token."
+
+    return True, ""
+
+
+# ─── Routes ───────────────────────────────────────────────────────────────────
 
 @dashboard_bp.get("/")
 def index():
@@ -202,6 +267,10 @@ def predictions():
 
 @dashboard_bp.post("/api/predictions/train")
 def train_predictions():
+    """Start model training — requires a valid admin token."""
+    ok, err = _require_admin_token()
+    if not ok:
+        return jsonify({"status": "FORBIDDEN", "message": err}), 403
     started, state = kp_model.start_training()
     return jsonify(state), 202 if started else 409
 
@@ -265,7 +334,7 @@ def solar_observation_image():
         return Response(upstream.content, status=200, content_type=content_type, headers={"Cache-Control": "public, max-age=120"})
     except Exception as exc:
         logger.warning("NASA SDO image proxy fetch failed: %s", exc)
-        return jsonify({"error": str(exc)}), 502
+        return jsonify({"error": "Solar observation image temporarily unavailable"}), 502
 
 
 @dashboard_bp.get("/<section>")

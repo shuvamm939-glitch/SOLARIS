@@ -1,8 +1,14 @@
-"""Small SQLAlchemy integration for Flask."""
+"""Small SQLAlchemy integration for Flask — works with SQLite and PostgreSQL."""
+
+from __future__ import annotations
+
+import logging
 
 from flask import Flask, g
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+logger = logging.getLogger(__name__)
 
 
 class Base(DeclarativeBase):
@@ -10,7 +16,12 @@ class Base(DeclarativeBase):
 
 
 class Database:
-    """Creates a request-scoped SQLAlchemy session and manages its lifecycle."""
+    """Creates a request-scoped SQLAlchemy session and manages its lifecycle.
+
+    Supports both SQLite (local dev) and PostgreSQL (production / Vercel).
+    Connection pooling is tuned for serverless execution where many short-lived
+    processes may connect concurrently.
+    """
 
     def __init__(self) -> None:
         self.engine = None
@@ -18,10 +29,28 @@ class Database:
 
     def init_app(self, app: Flask) -> None:
         uri = app.config["SQLALCHEMY_DATABASE_URI"]
-        connect_args = {"check_same_thread": False} if uri.startswith("sqlite:") else {}
+        is_sqlite = uri.startswith("sqlite")
+
+        connect_args: dict = {}
+        engine_kwargs: dict = {
+            "pool_pre_ping": True,  # verify connections before use
+        }
+
+        if is_sqlite:
+            connect_args["check_same_thread"] = False
+        else:
+            # PostgreSQL — use a small pool suitable for serverless
+            engine_kwargs.update({
+                "pool_size": 5,
+                "max_overflow": 2,
+                "pool_timeout": 30,
+                "pool_recycle": 1800,
+            })
+
         if self.engine is not None:
             self.engine.dispose()
-        self.engine = create_engine(uri, connect_args=connect_args, pool_pre_ping=True)
+
+        self.engine = create_engine(uri, connect_args=connect_args, **engine_kwargs)
         self._session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
 
         @app.teardown_appcontext
@@ -45,6 +74,15 @@ class Database:
             raise RuntimeError("Database has not been initialized with a Flask app")
         Base.metadata.create_all(self.engine)
 
+    def health_check(self) -> bool:
+        """Return True if a simple SELECT 1 succeeds."""
+        try:
+            with self.engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            return True
+        except Exception:
+            logger.exception("Database health check failed")
+            return False
+
 
 db = Database()
-

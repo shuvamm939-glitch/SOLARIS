@@ -1,8 +1,45 @@
-﻿.venv/
-node_modules/
+﻿# ─── Python ───────────────────────────────────────────────────────────────────
 __pycache__/
-*.pyc
-.next/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
 dist/
 build/
+.eggs/
+
+# ─── Virtual environments ─────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ─── Environment files (NEVER commit secrets) ─────────────────────────────────
 .env
+.env.*
+!.env.example
+
+# ─── Flask / SQLite instance folder ──────────────────────────────────────────
+instance/
+
+# ─── Test / lint caches ───────────────────────────────────────────────────────
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# ─── Vercel ───────────────────────────────────────────────────────────────────
+.vercel/
+
+# ─── OS / editor junk ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/settings.json
+node_modules/
+.next/

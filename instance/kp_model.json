@@ -3,7 +3,7 @@
   "target": "Planetary Kp 3 hours after the latest observed interval",
   "source": "GFZ Potsdam definitive Kp archive (CC BY 4.0)",
   "source_url": "https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_since_1932.txt",
-  "dataset_retrieved_at": "2026-11-24T13:01:00.600677Z",
+  "dataset_retrieved_at": "2026-11-29T13:38:01.240855Z",
   "training_start": "1932-01-01T00:00:00Z",
   "training_end": "2026-10-31T21:00:00Z",
   "training_observations": 277104,
@@ -26,7 +26,7 @@
     -0.02802158536320807
   ],
   "feature_count": 9,
-  "trained_at": "2026-11-25T02:16:21.078124Z",
+  "trained_at": "2026-11-29T13:41:45.233116Z",
   "validated": true,
   "activated": true
 }

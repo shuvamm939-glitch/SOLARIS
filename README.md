@@ -84,7 +84,7 @@ Keep your `.env` file private. Never push API keys to GitHub.
 ### Run the application
 
 ```powershell
-.\.venv\Scripts\python.exe -m flask --app app run --debug
+.\.venv\Scripts\python.exe -m flask --app app run --debug --host 127.0.0.1 --port 5050
 ```
 
 Open the dashboard:
