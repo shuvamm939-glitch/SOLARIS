@@ -1,0 +1,177 @@
+@media (max-width: 1360px) {
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+  }
+  .solar-explorer-layout {
+    grid-template-columns: 200px minmax(0, 1fr) 265px;
+  }
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1120px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .overview-secondary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-impact,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .solar-explorer-layout {
+    grid-template-columns: 1fr;
+  }
+  .planet-selector-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 6px;
+  }
+  .chart-container.science-lg {
+    height: 400px;
+  }
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    width: var(--sidebar-w) !important;
+  }
+  .app-layout.mobile-nav-open .sidebar {
+    transform: translateX(0);
+  }
+  .app-layout.sidebar-collapsed .brand,
+  .app-layout.sidebar-collapsed .brand-copy,
+  .app-layout.sidebar-collapsed .nav-label,
+  .app-layout.sidebar-collapsed .nav-group-label,
+  .app-layout.sidebar-collapsed .sidebar-footer {
+    display: flex;
+  }
+  .app-layout.sidebar-collapsed .nav-item {
+    justify-content: flex-start;
+    padding: 0 13px;
+    width: auto;
+    height: 40px;
+    margin: 0;
+  }
+  .sidebar-toggle {
+    display: none;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .topbar-brand-mobile {
+    display: inline-flex;
+  }
+  .topbar-context {
+    display: none;
+  }
+  .topbar {
+    padding: 0 16px;
+  }
+  .main-content {
+    padding: 18px 16px 26px;
+  }
+  .grid-2,
+  .settings-grid,
+  .overview-secondary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .kpi-strip,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .hide-sm {
+    display: none !important;
+  }
+  .topbar {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .topbar-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+  .topbar-brand-mobile {
+    flex-shrink: 0;
+    font-size: 13.5px;
+    letter-spacing: 0.06em;
+  }
+  .topbar-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .telemetry-meta {
+    gap: 6px;
+  }
+  .meta-chip {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+  .connection-pill {
+    padding: 7px 9px;
+  }
+  .connection-pill span {
+    display: none;
+  }
+  .topbar-actions .btn span {
+    display: none;
+  }
+  .topbar-actions .btn {
+    padding: 0 11px;
+  }
+  #fullscreen-button {
+    display: none;
+  }
+  .page-intro {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .page-intro h1 {
+    font-size: 24px;
+  }
+  .solar-stage {
+    min-height: 400px;
+    height: 55vh;
+  }
+  .solar-stage.is-dedicated {
+    min-height: 440px;
+    height: 60vh;
+  }
+  .focus-card {
+    width: calc(100% - 28px);
+  }
+  .aurora-map.large-aurora {
+    height: 300px;
+  }
+  .chart-container.science-lg {
+    height: 310px;
+  }
+  .chart-container.tall {
+    height: 260px;
+  }
+  .search-input {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 440px) {
+  .metric-pair-grid {
+    grid-template-columns: 1fr;
+  }
+}

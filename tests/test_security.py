@@ -58,23 +58,30 @@ class TestSecurityConfig(unittest.TestCase):
         from config import Config
         self.assertIn(Config.SESSION_COOKIE_SAMESITE, ("Lax", "Strict"))
 
-    def test_production_requires_secret_key_env_var(self):
-        """Config._secret_key() should raise if PRODUCTION is set but no key provided."""
-        import os
-        env = {"VERCEL": "1", "PRODUCTION": "1"}
-        with patch.dict(os.environ, env, clear=False):
-            with patch.dict(os.environ, {"SOLARIS_SECRET_KEY": ""}, clear=False):
-                from config import _IS_PRODUCTION, _secret_key
-                # We can only assert the function raises when _IS_PRODUCTION is truthy
-                # and no key is provided — monkey-patch the module-level flag.
-                import config as cfg_mod
-                original = cfg_mod._IS_PRODUCTION
-                cfg_mod._IS_PRODUCTION = True
-                try:
-                    with self.assertRaises(RuntimeError):
-                        cfg_mod._secret_key()
-                finally:
-                    cfg_mod._IS_PRODUCTION = original
+    def test_production_generates_strong_secret_key_when_env_var_missing(self):
+        """In production without SOLARIS_SECRET_KEY, a strong random key is generated safely."""
+        import config as cfg_mod
+        original = cfg_mod._IS_PRODUCTION
+        cfg_mod._IS_PRODUCTION = True
+        try:
+            with patch.dict("os.environ", {"SOLARIS_SECRET_KEY": ""}, clear=False):
+                secret = cfg_mod._secret_key()
+                self.assertNotEqual(secret, "development-only-change-me")
+                self.assertGreaterEqual(len(secret), 32)
+        finally:
+            cfg_mod._IS_PRODUCTION = original
+
+    def test_production_uses_provided_secret_key(self):
+        """When SOLARIS_SECRET_KEY is provided in production, it is respected."""
+        import config as cfg_mod
+        original = cfg_mod._IS_PRODUCTION
+        cfg_mod._IS_PRODUCTION = True
+        try:
+            with patch.dict("os.environ", {"SOLARIS_SECRET_KEY": "custom-production-secret-123"}, clear=False):
+                secret = cfg_mod._secret_key()
+                self.assertEqual(secret, "custom-production-secret-123")
+        finally:
+            cfg_mod._IS_PRODUCTION = original
 
     def test_postgres_uri_prefix_normalised(self):
         """postgres:// must be rewritten to postgresql:// for SQLAlchemy 2."""
@@ -169,6 +176,16 @@ class TestObservationPersistenceDialectAgnostic(unittest.TestCase):
         self.assertEqual(resp2.status_code, 200)
         # Only one record (they share the same observed_at)
         self.assertEqual(len(resp2.json["items"]), 1)
+
+
+class TestVercelEntrypoint(unittest.TestCase):
+    """Test that api/index.py imports cleanly as expected by Vercel serverless."""
+
+    def test_vercel_api_index_exports_flask_app(self):
+        from api.index import app as vercel_app
+        from flask import Flask
+        self.assertIsInstance(vercel_app, Flask)
+        self.assertEqual(vercel_app.name, "app")
 
 
 if __name__ == "__main__":

@@ -112,10 +112,11 @@ def _require_admin_token() -> tuple[bool, str]:
       - Requires X-Admin-Token or Authorization: Bearer <token> header.
     """
     is_production = current_app.config.get("SESSION_COOKIE_SECURE", False)
+    is_testing = current_app.config.get("TESTING", False)
 
-    # Allow training from localhost in development without a token.
+    # In local development (not testing, not production), allow requests from localhost without token
     remote = request.remote_addr or ""
-    if not is_production and remote in ("127.0.0.1", "::1", "localhost"):
+    if not is_production and not is_testing and remote in ("127.0.0.1", "::1", "localhost"):
         return True, ""
 
     expected = current_app.config.get("SOLARIS_ADMIN_TOKEN", "")

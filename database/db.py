@@ -18,7 +18,7 @@ class Base(DeclarativeBase):
 class Database:
     """Creates a request-scoped SQLAlchemy session and manages its lifecycle.
 
-    Supports both SQLite (local dev) and PostgreSQL (production / Vercel).
+    Supports both SQLite (local dev) and PostgreSQL (production / Vercel / Neon).
     Connection pooling is tuned for serverless execution where many short-lived
     processes may connect concurrently.
     """
@@ -33,18 +33,22 @@ class Database:
 
         connect_args: dict = {}
         engine_kwargs: dict = {
-            "pool_pre_ping": True,  # verify connections before use
+            "pool_pre_ping": True,  # test connection liveness before checkout
         }
 
         if is_sqlite:
             connect_args["check_same_thread"] = False
         else:
-            # PostgreSQL — use a small pool suitable for serverless
+            # PostgreSQL (Neon or cloud Postgres)
+            # Ensure SSL is requested for remote PostgreSQL if not already in URI
+            if "sslmode" not in uri and "localhost" not in uri and "127.0.0.1" not in uri:
+                connect_args["sslmode"] = "require"
+
             engine_kwargs.update({
-                "pool_size": 5,
-                "max_overflow": 2,
-                "pool_timeout": 30,
-                "pool_recycle": 1800,
+                "pool_size": 2,
+                "max_overflow": 3,
+                "pool_timeout": 20,
+                "pool_recycle": 300,
             })
 
         if self.engine is not None:
