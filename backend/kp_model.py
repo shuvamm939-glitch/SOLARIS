@@ -13,6 +13,7 @@ import logging
 import math
 import os
 from pathlib import Path
+import tempfile
 import threading
 import time
 from typing import Any
@@ -23,6 +24,8 @@ logger = logging.getLogger(__name__)
 GFZ_URL = "https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_since_1932.txt"
 HISTORY_PATH = Path(__file__).resolve().parents[1] / "instance" / "kp_history_since_1932.txt"
 MODEL_PATH = Path(__file__).resolve().parents[1] / "instance" / "kp_model.json"
+BUNDLED_MODEL_PATH = Path(__file__).resolve().parent / "kp_model.json"
+TEMP_MODEL_PATH = Path(tempfile.gettempdir()) / "solaris_kp_model.json"
 MIN_SAMPLES = 1000
 MIN_IMPROVEMENT = 0.005  # require at least 0.5% MAE gain over persistence
 FEATURE_COUNT = 9
@@ -69,21 +72,29 @@ def _read_records(text: str) -> list[tuple[datetime, float]]:
 
 
 def _download_history(force: bool = False) -> tuple[str, datetime]:
-    HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
-    if HISTORY_PATH.exists() and not force:
-        age = time.time() - HISTORY_PATH.stat().st_mtime
+    history_target = HISTORY_PATH
+    try:
+        history_target.parent.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        history_target = Path(tempfile.gettempdir()) / "kp_history_since_1932.txt"
+
+    if history_target.exists() and not force:
+        age = time.time() - history_target.stat().st_mtime
         if age < 24 * 3600:
-            return HISTORY_PATH.read_text(encoding="utf-8"), datetime.fromtimestamp(
-                HISTORY_PATH.stat().st_mtime, timezone.utc
+            return history_target.read_text(encoding="utf-8"), datetime.fromtimestamp(
+                history_target.stat().st_mtime, timezone.utc
             )
     response = requests.get(GFZ_URL, timeout=(8, 90), headers={"User-Agent": "SOLARIS-Kp-model/1.0"})
     response.raise_for_status()
     content = response.text
     if "# SOURCE:" not in content or "# LICENSE: CC BY 4.0" not in content:
         raise ValueError("GFZ response did not match the expected Kp archive format")
-    temp_path = HISTORY_PATH.with_suffix(".tmp")
-    temp_path.write_text(content, encoding="utf-8")
-    os.replace(temp_path, HISTORY_PATH)
+    try:
+        temp_path = history_target.with_suffix(".tmp")
+        temp_path.write_text(content, encoding="utf-8")
+        os.replace(temp_path, history_target)
+    except OSError:
+        logger.warning("Could not cache Kp history to disk; using in-memory response")
     return content, datetime.now(timezone.utc)
 
 
@@ -187,10 +198,15 @@ def train_model(*, force_download: bool = False, progress=None) -> dict[str, Any
         "activated": validated,
     }
     if validated:
-        MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-        temp_path = MODEL_PATH.with_suffix(".tmp")
-        temp_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
-        os.replace(temp_path, MODEL_PATH)
+        for candidate_path in (MODEL_PATH, TEMP_MODEL_PATH):
+            try:
+                candidate_path.parent.mkdir(parents=True, exist_ok=True)
+                temp_path = candidate_path.with_suffix(".tmp")
+                temp_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+                os.replace(temp_path, candidate_path)
+                break
+            except OSError:
+                continue
     if progress:
         progress(
             "Model validated and activated." if validated else
@@ -200,12 +216,15 @@ def train_model(*, force_download: bool = False, progress=None) -> dict[str, Any
 
 
 def load_model() -> dict[str, Any] | None:
-    try:
-        model = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
-        if model.get("validated") and model.get("activated") and len(model.get("coefficients", [])) == FEATURE_COUNT:
-            return model
-    except (OSError, ValueError, TypeError):
-        return None
+    for candidate_path in (MODEL_PATH, TEMP_MODEL_PATH, BUNDLED_MODEL_PATH):
+        try:
+            if not candidate_path.is_file():
+                continue
+            model = json.loads(candidate_path.read_text(encoding="utf-8"))
+            if model.get("validated") and model.get("activated") and len(model.get("coefficients", [])) == FEATURE_COUNT:
+                return model
+        except (OSError, ValueError, TypeError):
+            continue
     return None
 
 

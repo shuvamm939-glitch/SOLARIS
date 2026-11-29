@@ -1578,7 +1578,24 @@
     button.disabled = true;
     $('#training-progress').textContent = 'Starting Kp model training…';
     try {
-      const response = await fetch('/api/predictions/train', { method: 'POST', cache: 'no-store' });
+      const headers = {};
+      const savedToken = sessionStorage.getItem('solaris_admin_token');
+      if (savedToken) {
+        headers['X-Admin-Token'] = savedToken;
+      }
+      let response = await fetch('/api/predictions/train', { method: 'POST', headers, cache: 'no-store' });
+      if (response.status === 403) {
+        const token = window.prompt("Admin authorization required to retrain the Kp model.\nEnter X-Admin-Token (or leave blank to cancel):");
+        if (token && token.trim()) {
+          sessionStorage.setItem('solaris_admin_token', token.trim());
+          headers['X-Admin-Token'] = token.trim();
+          response = await fetch('/api/predictions/train', { method: 'POST', headers, cache: 'no-store' });
+        } else {
+          button.disabled = false;
+          $('#training-progress').textContent = 'Training cancelled (admin token required).';
+          return;
+        }
+      }
       const state = await response.json();
       if (!response.ok && response.status !== 409) throw new Error(state.message || `Training request failed (${response.status})`);
       renderPrediction({ status: 'UNAVAILABLE', model_status: 'NOT TRAINED', prediction: null, training: state, message: state.message });
